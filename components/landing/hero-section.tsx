@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 function LandingHeader() {
   return (
@@ -12,11 +13,14 @@ function LandingHeader() {
           href="/"
           className="flex items-center gap-2 hover:opacity-80 transition-opacity"
         >
-          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#1A1A1A]/80 border border-[#2A2A2A] backdrop-blur-lg shadow-lg">
-            <span className="text-xl font-extrabold text-[#CCFF00] tracking-wider font-basel" style={{ fontFamily: "var(--font-display)" }}>
-              XORR
-            </span>
-            <sup className="text-[9px] font-bold text-[#CCFF00] bg-[rgba(204,255,0,0.15)] px-1 rounded">BETA</sup>
+          <div className="flex items-center justify-center">
+            <Image
+              src="/logo.png"
+              alt="Logo"
+              width={56}
+              height={56}
+              className="flex-shrink-0"
+            />
           </div>
         </Link>
 

@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   description: 'Autonomous AI Agents. Intelligent Trading on Mantle. Build, backtest and deploy quant bots with a visual DAG editor.',
   keywords: ['Xorr', 'AI Trading', 'Mantle', 'DEX', 'Autonomous Agents', 'DeFi'],
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: "/title-logo.png",
+    apple: "/title-logo.png",
   },
 };
 
