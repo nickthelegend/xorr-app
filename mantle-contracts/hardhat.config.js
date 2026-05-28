@@ -14,10 +14,14 @@ module.exports = {
   },
   networks: {
     mantle: {
-      url: "https://evmrpc.0g.ai",
+      url: 'https://rpc.mantle.xyz',
+      chainId: 5000,
       accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
-      chainId: 16661,
-      gasPrice: "auto",
+    },
+    mantleTestnet: {
+      url: 'https://rpc.sepolia.mantle.xyz',
+      chainId: 5003,
+      accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
     },
   },
   paths: {

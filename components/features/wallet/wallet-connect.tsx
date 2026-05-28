@@ -109,10 +109,19 @@ export default function WalletConnect({ className }: WalletConnectProps) {
               {(() => {
                 if (!connected) {
                   return (
-                    <LampButton onClick={openConnectModal} className={className}>
-                      <Wallet className="h-4 w-4" />
-                      <span className="hidden sm:inline">Connect Wallet</span>
-                    </LampButton>
+                    <button
+                      onClick={openConnectModal}
+                      className={cn(
+                        "relative cursor-pointer text-sm font-extrabold px-6 py-2.5 rounded-full transition-all duration-300 flex items-center justify-center border-none",
+                        "bg-[#CCFF00] text-[#111111] hover:bg-[#CCFF00]/90 shadow-[0_0_16px_rgba(204,255,0,0.55),0_0_32px_rgba(204,255,0,0.25)] hover:scale-[1.04] shrink-0",
+                        className
+                      )}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Wallet className="h-4 w-4" />
+                        <span className="hidden sm:inline">Connect Wallet</span>
+                      </span>
+                    </button>
                   );
                 }
 

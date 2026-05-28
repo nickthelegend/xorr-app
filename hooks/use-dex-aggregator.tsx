@@ -26,10 +26,10 @@ import {
 import { getDexMarketConfig } from "@/lib/dex/markets";
 import { useTransactionStore } from "@/store/transaction-store";
 
-const OMESWAP_DEX_ID = "xorr" as const;
-const OMESWAP_DEX_NAME = "Xorrga";
+const XORR_DEX_ID = "xorr" as const;
+const XORR_DEX_NAME = "Xorrga";
 
-const OMESWAP_POOLS_ABI = [
+const XORR_POOLS_ABI = [
   {
     inputs: [{ internalType: "address", name: "token0", type: "address" }, { internalType: "address", name: "token1", type: "address" }],
     name: "getPoolId",
@@ -63,7 +63,7 @@ const OMESWAP_POOLS_ABI = [
   },
 ] as const;
 
-const OMESWAP_ROUTER_ABI = [
+const XORR_ROUTER_ABI = [
   {
     inputs: [
       { internalType: "address", name: "tokenIn", type: "address" },
@@ -249,7 +249,7 @@ export function useDexAggregator(
   const [quotes, setQuotes] = useState<DexQuote[]>([]);
   const [selectedDex, setSelectedDex] = useState<DexSource>(() => {
     if (supportsJainePair) return JAINE_DEX_ID;
-    if (hasXorrswapRouter) return OMESWAP_DEX_ID;
+    if (hasXorrswapRouter) return XORR_DEX_ID;
     if (hasConfiguredTjV2 && tjV2?.id) return tjV2.id as DexSource;
     return (activeV1DexConfig[0]?.dex ?? v1DexConfig[0]?.dex ?? "mantle_dex") as DexSource;
   });
@@ -270,7 +270,7 @@ export function useDexAggregator(
   const approvalSpender: Address =
     selectedDex === JAINE_DEX_ID && supportsJainePair
       ? JAINE_V3_ROUTER_ADDRESS
-      : selectedDex === OMESWAP_DEX_ID && hasXorrswapRouter && xorrRouterAddr
+      : selectedDex === XORR_DEX_ID && hasXorrswapRouter && xorrRouterAddr
       ? xorrRouterAddr
       : selectedDex === tjV2?.id && hasConfiguredTjV2
       ? tjV2.routerAddress
@@ -466,7 +466,7 @@ export function useDexAggregator(
         try {
           const poolId = await publicClient.readContract({
             address: xorrPoolsAddr,
-            abi: OMESWAP_POOLS_ABI,
+            abi: XORR_POOLS_ABI,
             functionName: "getPoolId",
             args: [tokenIn.address, tokenOut.address],
           }) as bigint;
@@ -474,7 +474,7 @@ export function useDexAggregator(
           if (poolId > 0n) {
             const poolInfo = await publicClient.readContract({
               address: xorrPoolsAddr,
-              abi: OMESWAP_POOLS_ABI,
+              abi: XORR_POOLS_ABI,
               functionName: "getPoolInfo",
               args: [poolId],
             }) as [Address, Address, bigint, bigint, bigint];
@@ -487,15 +487,15 @@ export function useDexAggregator(
             if (reserveIn > 0n && reserveOut > 0n) {
               const amountOut = await publicClient.readContract({
                 address: xorrPoolsAddr,
-                abi: OMESWAP_POOLS_ABI,
+                abi: XORR_POOLS_ABI,
                 functionName: "getAmountOut",
                 args: [amountIn, reserveIn, reserveOut],
               }) as bigint;
 
               if (amountOut > 0n) {
                 newQuotes.push({
-                  dex: OMESWAP_DEX_ID,
-                  dexName: OMESWAP_DEX_NAME,
+                  dex: XORR_DEX_ID,
+                  dexName: XORR_DEX_NAME,
                   amountOut,
                   amountOutFormatted: formatUnits(amountOut, tokenOut.decimals),
                   path: [tokenIn.address, tokenOut.address],
@@ -540,10 +540,10 @@ export function useDexAggregator(
       (selectedQuote.amountOut * (10000n - slippageBps)) / 10000n;
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 20 * 60);
 
-    if (selectedQuote.dex === OMESWAP_DEX_ID && hasXorrswapRouter && xorrRouterAddr) {
+    if (selectedQuote.dex === XORR_DEX_ID && hasXorrswapRouter && xorrRouterAddr) {
       writeSwap({
         address: xorrRouterAddr,
-        abi: OMESWAP_ROUTER_ABI,
+        abi: XORR_ROUTER_ABI,
         functionName: "swapSingleHop",
         args: [tokenIn.address, tokenOut.address, amountIn, amountOutMin, address],
         chainId,

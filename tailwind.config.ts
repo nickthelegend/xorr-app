@@ -9,25 +9,22 @@ const config: Config = {
 	theme: {
 		extend: {
 			colors: {
+				border: 'hsl(var(--border))',
+				input: 'hsl(var(--input))',
+				ring: 'hsl(var(--ring))',
+				background: 'hsl(var(--background))',
+				foreground: 'hsl(var(--foreground))',
 				primary: {
 					DEFAULT: 'hsl(var(--primary))',
 					foreground: 'hsl(var(--primary-foreground))'
 				},
-				'token-algo': '#FFFFFF',
-				'token-usdc': '#2775CA',
-				background: 'hsl(var(--background))',
-				foreground: 'hsl(var(--foreground))',
-				card: {
-					DEFAULT: 'hsl(var(--card))',
-					foreground: 'hsl(var(--card-foreground))'
-				},
-				popover: {
-					DEFAULT: 'hsl(var(--popover))',
-					foreground: 'hsl(var(--popover-foreground))'
-				},
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
 					foreground: 'hsl(var(--secondary-foreground))'
+				},
+				destructive: {
+					DEFAULT: 'hsl(var(--destructive))',
+					foreground: 'hsl(var(--destructive-foreground))'
 				},
 				muted: {
 					DEFAULT: 'hsl(var(--muted))',
@@ -37,14 +34,14 @@ const config: Config = {
 					DEFAULT: 'hsl(var(--accent))',
 					foreground: 'hsl(var(--accent-foreground))'
 				},
-				destructive: {
-					DEFAULT: 'hsl(var(--destructive))',
-					foreground: 'hsl(var(--destructive-foreground))'
+				popover: {
+					DEFAULT: 'hsl(var(--popover))',
+					foreground: 'hsl(var(--popover-foreground))'
 				},
-				panel: 'hsl(var(--panel))',
-				'panel-hover': 'hsl(var(--panel-hover))',
-				bull: 'hsl(var(--bull))',
-				bear: 'hsl(var(--bear))',
+				card: {
+					DEFAULT: 'hsl(var(--card))',
+					foreground: 'hsl(var(--card-foreground))'
+				},
 				success: {
 					DEFAULT: 'hsl(var(--success))',
 					foreground: 'hsl(var(--success-foreground))'
@@ -53,16 +50,12 @@ const config: Config = {
 					DEFAULT: 'hsl(38 92% 50%)',
 					foreground: 'hsl(0 0% 100%)'
 				},
-				border: 'hsl(var(--border))',
-				input: 'hsl(var(--input))',
-				ring: 'hsl(var(--ring))',
-				chart: {
-					'1': 'hsl(var(--chart-1))',
-					'2': 'hsl(var(--chart-2))',
-					'3': 'hsl(var(--chart-3))',
-					'4': 'hsl(var(--chart-4))',
-					'5': 'hsl(var(--chart-5))'
-				},
+				bull: 'hsl(var(--bull))',
+				bear: 'hsl(var(--bear))',
+				panel: 'hsl(var(--panel))',
+				'panel-hover': 'hsl(var(--panel-hover))',
+				'token-algo': '#FFFFFF',
+				'token-usdc': '#2775CA',
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
@@ -72,7 +65,30 @@ const config: Config = {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
+				},
+				chart: {
+					'1': 'hsl(var(--chart-1))',
+					'2': 'hsl(var(--chart-2))',
+					'3': 'hsl(var(--chart-3))',
+					'4': 'hsl(var(--chart-4))',
+					'5': 'hsl(var(--chart-5))'
+				},
+				xorr: {
+					lime:    '#CCFF00',
+					'lime-dim': '#A8D400',
+					'lime-glow': 'rgba(204,255,0,0.18)',
+					bg:      '#111111',
+					surface: '#1A1A1A',
+					card:    '#202020',
+					border:  '#2A2A2A',
+					text:    '#EEEEEE',
+					muted:   '#888888',
 				}
+			},
+			boxShadow: {
+				'neon-lime': '0 0 16px rgba(204,255,0,0.55), 0 0 32px rgba(204,255,0,0.25)',
+				'neon-lime-sm': '0 0 8px rgba(204,255,0,0.45)',
+				'card-dark': '0 4px 24px rgba(0,0,0,0.6)',
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -104,7 +120,7 @@ const config: Config = {
 		}
 	},
 	plugins: [tailwindcssAnimate],
-	darkMode: ["class", "class"],
+	darkMode: 'class',
 }
 
 export default config

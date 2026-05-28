@@ -1,6 +1,7 @@
 {
   "name": "xorr",
-  "version": "0.1.0",
+  "description": "Autonomous AI Agents. Intelligent Trading on Mantle.",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,7 +13,7 @@
     "hardhat:deploy": "cd mantle-contracts && npx hardhat run scripts/deploy.js --network mantle",
     "hardhat:liquidity": "cd mantle-contracts && npx hardhat run scripts/addLiquidity.js --network mantle",
     "hardhat:tokens": "cd mantle-contracts && npx hardhat run scripts/deployTokens.js --network mantle",
-    "hardhat:ome-liquidity": "cd mantle-contracts && npx hardhat run scripts/addLiquidityXORR.js --network mantle",
+    "hardhat:xorr-liquidity": "cd mantle-contracts && npx hardhat run scripts/addLiquidityXORR.js --network mantle",
     "axl:agent": "bun run scripts/axl-agent-service.ts",
     "axl:demo": "bun run scripts/axl-demo.ts"
   },

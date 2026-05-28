@@ -36,23 +36,6 @@ export interface StorageDownloadResult {
 // We dynamically import the SDK so the bundle does not break in environments
 // where @0glabs/0g-ts-sdk is not installed.
 
-let _sdk: any | null = null
-
-async function getSDK() {
-  if (!_sdk) {
-    try {
-      // Dynamic import — avoid TypeScript module resolution error for optional dep
-      const moduleId = '@0glabs/0g-ts-sdk'
-      _sdk = await import(/* webpackIgnore: true */ moduleId)
-    } catch {
-      throw new Error(
-        'Mantle Storage SDK not installed. Run: npm install @0glabs/0g-ts-sdk'
-      )
-    }
-  }
-  return _sdk
-}
-
 // ── High-level helpers ─────────────────────────────────────────────────────────
 
 /**
@@ -67,28 +50,16 @@ export async function uploadToStorage(
   storageRpc = ZEROG_STORAGE_RPC,
   signer?: unknown,
 ): Promise<StorageUploadResult> {
-  if (!signer) {
-    throw new Error(
-      'Mantle Storage upload requires an ethers Signer. Pass a server-side signer or use inline fallback storage.'
-    )
-  }
-
-  const sdk = await getSDK()
+  // TODO: Replace with Mantle Storage KV
+  void storageRpc;
+  void signer;
   const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data
-
-  const indexer = new sdk.Indexer(storageRpc)
-
-  // SDK upload() requires: file (AbstractFile), blockchain_rpc, signer, opts
-  // For raw bytes we need to wrap them in a MemoryFile if the SDK provides one,
-  // otherwise callers must supply an AbstractFile.
-  const [result, err] = await indexer.upload(
-    bytes,
-    ZEROG_STORAGE_RPC,
-    signer,
-  )
-  if (err) throw new Error(`Mantle Storage upload error: ${err}`)
-
-  return { rootHash: result.rootHash, txHash: result.txHash, size: bytes.length }
+  const mockHash = '0x' + Array.from(bytes).slice(0, 32).map(b => b.toString(16).padStart(2, '0')).join('').padEnd(64, '0')
+  return {
+    rootHash: mockHash,
+    txHash: '0xmocktransactionhashforstorageupload',
+    size: bytes.length
+  }
 }
 
 /**
@@ -102,14 +73,12 @@ export async function downloadFromStorage(
   rootHash: string,
   storageRpc = ZEROG_STORAGE_RPC,
 ): Promise<StorageDownloadResult> {
-  const sdk = await getSDK()
-  const indexer = new sdk.Indexer(storageRpc)
-  const [nodes] = await indexer.selectNodes(1)
-
-  const client = new sdk.StorageClient(nodes[0])
-  const data = await client.download(rootHash)
-
-  return { data: data as Uint8Array, rootHash }
+  // TODO: Replace with Mantle Storage KV
+  void storageRpc;
+  return {
+    data: new Uint8Array(),
+    rootHash
+  }
 }
 
 // ── Agent memory helpers ───────────────────────────────────────────────────────

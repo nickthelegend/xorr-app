@@ -1,50 +1,69 @@
-# 🟢 Xorr: Autonomous AI Agents. Intelligent Trading on Mantle.
+# Xorr — Autonomous AI Agents. Intelligent Trading on Mantle.
 
-Welcome to **Xorr**, the next-generation premium AI Agent DEX built exclusively for the **Mantle Turing Test Hackathon 2026**.
+> Built for the **Mantle Turing Test Hackathon 2026** — AI Trading & Strategy Track
 
-![Mantle DEX](https://img.shields.io/badge/Mantle-DEX-green) ![License](https://img.shields.io/badge/license-MIT-green) ![Next.js](https://img.shields.io/badge/Next.js-15-black) ![React](https://img.shields.io/badge/React-19-blue)
+## What is Xorr?
 
-## 🌌 Project Overview
-Xorr combines a traditional Uniswap-style Decentralized Exchange with a powerful visual DAG-based AI Agent Builder. Built with a cyberpunk neon lime and deep dark aesthetic, it provides users with premium quant trading tools powered by AI and Mantle's lightning-fast execution.
+Xorr is a next-generation DEX + AI Agent Platform on Mantle. Traders and quants can build autonomous trading strategies using a **visual DAG-based Agent Builder** — no code required. Strategies run as on-chain agent identities (ERC-8004 NFTs) with persistent memory, real-time market data from Bybit, and hybrid CEX+DEX execution.
 
-## ✨ Hackathon Features
-- 🧠 **Autonomous AI Quant Bots**: Drag-and-drop strategy builder powered by a visual DAG editor.
-- ⚡ **Mantle Network**: High-performance execution on Mantle Mainnet with minimal gas fees.
-- 📈 **Bybit API Integration**: Real-time signal processing and order execution directly linked to on-chain liquidity.
-- 🧬 **ERC-8004 Agent NFTs**: Tokenize and trade your winning AI Agent strategies on our built-in marketplace.
-- 💾 **Persistent Memory**: Supabase, IPFS, and Arweave integration for decentralized agent state and memory storage.
-- 🔄 **Hybrid Execution**: Combine Python off-chain inference with robust Solidity smart contracts.
+## Key Features
 
-## 🚀 Quick Start
+- 🤖 **Visual Agent Builder** — Drag-and-drop DAG editor (React Flow) to construct AI trading bots
+- ⚡ **Mantle Execution** — Sub-100ms on-chain execution with minimal gas fees
+- 📊 **Professional Terminal** — Resizable tile layout: charts, depth, watchlist, AI copilot
+- 🔗 **Bybit API Integration** — Live funding rates, signals, and order execution
+- 🧠 **Persistent Agent Memory** — Supabase + IPFS + Arweave for stateful agents
+- 🏪 **Strategy Marketplace** — Buy/sell winning strategies as ERC-8004 Agent NFTs
+- 🐍 **Python ATS Backend** — Off-chain inference with Mantle Compute (Qwen3, GLM-5)
 
-### 1. Install Dependencies
+## Tech Stack
+
+| Layer | Technologies |
+|-------|-------------|
+| Frontend | Next.js 15, React 19, Tailwind CSS, shadcn/ui, Zustand |
+| Web3 | Wagmi v2, Viem v2, ConnectKit, RainbowKit |
+| Visual Editor | React Flow (DAG Builder), lightweight-charts v5 |
+| Backend AI | Python ATS, Mantle Compute (qwen3-8b, GLM-5-FP8) |
+| Blockchain | Mantle Mainnet (chainId: 5000), Solidity, Hardhat |
+| Storage | Supabase (PostgreSQL), IPFS, Arweave, Mantle Storage |
+| Market Data | Bybit REST + WebSocket API |
+
+## Getting Started
+
 ```bash
+git clone https://github.com/your-org/xorr
+cd xorr
+cp .env.example .env.local
+# Fill in your env variables
 npm install
-```
-
-### 2. Setup Environment
-Create `.env.local`:
-```bash
-NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=your_project_id
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_key
-```
-
-### 3. Start Development Server
-```bash
 npm run dev
 ```
 
-Visit: **http://localhost:3000**
+## Smart Contracts
 
-## 🏗️ Architecture
-- **Frontend**: Next.js 15, React 19, Tailwind CSS (Neon Lime/Dark theme), shadcn/ui, Zustand, React Flow (for DAG).
-- **Web3**: Wagmi, Viem, ConnectKit.
-- **Backend/Agents**: Python ATS (Algorithmic Trading System) with Bybit connectors.
-- **Smart Contracts**: Mantle Mainnet (Solidity).
+```bash
+cd mantle-contracts
+npm install
+npx hardhat compile
+npx hardhat deploy --network mantleTestnet
+```
 
-## 🎨 Design System
-Xorr utilizes a custom high-contrast design:
-- **Primary Accent**: Neon Lime (`#39FF14`)
-- **Background**: Deep Dark (`#0A0A0A`)
-- **Micro-interactions**: Glowing shadows and fluid animations for an immersive, premium experience.
+## Python ATS
+
+```bash
+cd ats
+pip install -r requirements.txt
+python -m orchestrator.main
+```
+
+## Hackathon Focus
+
+This project targets the **AI Trading & Strategy** track, showcasing:
+1. Visual DAG-based AI agent workflows on Mantle
+2. ERC-8004 Agent NFT standard for strategy tokenization
+3. Hybrid on-chain + off-chain execution (Python inference + Solidity)
+4. Mantle-native primitives: Compute, Storage, DA
+5. Real market data integration via Bybit API
+
+## License
+MIT

@@ -74,13 +74,6 @@ const STATUS_GLOW: Record<NodeStatus, string> = {
   error: "shadow-[inset_0_0_8px_#ef444418]",
 };
 
-const CATEGORY_HANDLE_COLORS: Record<NodeCategory, string> = {
-  data: "bg-blue-400",
-  logic: "bg-yellow-400",
-  action: "bg-green-400",
-  flow: "bg-gray-400",
-};
-
 interface NodeData {
   nodeType: string;
   label: string;
@@ -122,7 +115,6 @@ function BaseNodeComponent({ id, data, selected }: NodeProps) {
   const execData = nodeExecutionData.get(id);
 
   const Icon = ICONS[nodeData.icon] ?? Circle;
-  const handleColor = CATEGORY_HANDLE_COLORS[nodeData.category];
 
   const leftHandles = nodeData.handles.filter((h) => h.position === "left");
   const rightHandles = nodeData.handles.filter((h) => h.position === "right");
@@ -151,11 +143,10 @@ function BaseNodeComponent({ id, data, selected }: NodeProps) {
   return (
     <div
       className={clsx(
-        "relative min-w-[200px] rounded-xl border-2 cursor-pointer select-none overflow-hidden",
-        nodeData.bgColor,
-        nodeData.color,
-        STATUS_GLOW[status],
-        selected && "ring-2 ring-white ring-offset-1 ring-offset-transparent",
+        "relative min-w-[200px] rounded-xl border cursor-pointer select-none overflow-hidden transition-all duration-200",
+        "bg-[#1A1A1A] text-[#EEEEEE]",
+        selected ? "border-[#CCFF00] shadow-[0_0_8px_rgba(204,255,0,0.45)]" : "border-[rgba(204,255,0,0.35)]",
+        STATUS_GLOW[status]
       )}
       onClick={() => selectNode(id)}
     >
@@ -171,11 +162,11 @@ function BaseNodeComponent({ id, data, selected }: NodeProps) {
       {/* Header */}
       <div className="flex items-center gap-2 pl-4 pr-3 py-2.5 rounded-t-[10px] border-b border-border/30">
         {status === "running" ? (
-          <Loader2 size={16} className="text-primary animate-spin shrink-0" />
+          <Loader2 size={16} className="text-[#CCFF00] animate-spin shrink-0" />
         ) : (
-          <Icon size={16} className="text-foreground/60 shrink-0" />
+          <Icon size={16} className="text-[#CCFF00] shrink-0" />
         )}
-        <span className="text-sm font-semibold text-foreground truncate flex-1">
+        <span className="text-sm font-bold text-[#CCFF00] truncate flex-1" style={{ fontFamily: "var(--font-display)" }}>
           {nodeData.label}
         </span>
       </div>
@@ -202,12 +193,9 @@ function BaseNodeComponent({ id, data, selected }: NodeProps) {
                       id={row.left.id}
                       type="target"
                       position={Position.Left}
-                      className={clsx(
-                        "!relative !transform-none !top-auto !left-auto w-2 h-2 border-2 border-gray-900 shrink-0",
-                        handleColor,
-                      )}
+                      className="!relative !transform-none !top-auto !left-auto w-2.5 h-2.5 bg-[#CCFF00] border-2 border-[#111111] rounded-full shrink-0"
                     />
-                    <span className="text-xs text-muted-foreground leading-none">
+                    <span className="text-xs text-[#EEEEEE] font-mono leading-none">
                       {row.left.label}
                     </span>
                   </>
@@ -219,21 +207,18 @@ function BaseNodeComponent({ id, data, selected }: NodeProps) {
                 {row.right && (
                   <>
                     {outputVal && (
-                      <span className="text-[9px] text-muted-foreground/70 font-mono tabular-nums leading-none">
+                      <span className="text-[9px] text-[#888888] font-mono tabular-nums leading-none">
                         {outputVal}
                       </span>
                     )}
-                    <span className="text-xs text-muted-foreground leading-none">
+                    <span className="text-xs text-[#EEEEEE] font-mono leading-none">
                       {row.right.label}
                     </span>
                     <Handle
                       id={row.right.id}
                       type="source"
                       position={Position.Right}
-                      className={clsx(
-                        "!relative !transform-none !top-auto !right-auto w-2 h-2 border-2 border-gray-900 shrink-0",
-                        handleColor,
-                      )}
+                      className="!relative !transform-none !top-auto !right-auto w-2.5 h-2.5 bg-[#CCFF00] border-2 border-[#111111] rounded-full shrink-0"
                     />
                   </>
                 )}

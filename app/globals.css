@@ -2,22 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-/* Basel font family for landing page */
 :root {
-  --f-family: Basel, -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --xorr-lime: #CCFF00;
+  --xorr-lime-dim: #A8D400;
+  --xorr-lime-glow: rgba(204,255,0,0.18);
+  --xorr-bg: #111111;
+  --xorr-surface: #1A1A1A;
+  --xorr-card: #202020;
+  --xorr-border: #2A2A2A;
+  --xorr-text: #EEEEEE;
+  --xorr-muted: #888888;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --f-family: 'Syne', -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --f-size-micro: 12px;
   --f-size-small: 14px;
   --f-size-medium: 16px;
   --f-size-true: 16px;
   --f-size-large: 18px;
-  --f-weight-micro: 485;
-  --f-weight-small: 485;
-  --f-weight-medium: 535;
-  --f-weight-true: 485;
-  --f-weight-large: 485;
-  --f-weight-book: 485;
+  --f-weight-micro: 700;
+  --f-weight-small: 700;
+  --f-weight-medium: 800;
+  --f-weight-true: 700;
+  --f-weight-large: 800;
+  --f-weight-book: 700;
   --f-lineHeight-micro: 16px;
   --f-lineHeight-small: 18.2px;
   --f-lineHeight-medium: 20.8px;
@@ -26,33 +37,33 @@
 }
 
 .font-basel {
-  font-family: var(--f-family);
-  font-weight: var(--f-weight-book);
+  font-family: var(--font-display);
+  font-weight: 800;
   font-style: normal;
 }
 
 @layer base {
   :root {
-    --background: 0 0% 4%;
+    --background: 0 0% 7%;
     --foreground: 0 0% 93%;
 
-    --card: 0 0% 10%;
+    --card: 0 0% 13%;
     --card-foreground: 0 0% 93%;
 
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 93%;
 
-    --primary: 110 100% 54%;
-    --primary-foreground: 0 0% 4%;
+    --primary: 72 100% 50%;
+    --primary-foreground: 0 0% 7%;
 
-    --secondary: 0 0% 15%;
+    --secondary: 0 0% 16%;
     --secondary-foreground: 0 0% 93%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 65%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 53%;
 
-    --accent: 110 100% 54%;
-    --accent-foreground: 0 0% 4%;
+    --accent: 72 100% 50%;
+    --accent-foreground: 0 0% 7%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
@@ -60,53 +71,53 @@
     --success: 164 80% 40%;
     --success-foreground: 0 0% 98%;
 
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 110 100% 54%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 72 100% 50%;
 
     --radius: 0.75rem;
 
-    --card-grad-start: 0 0% 10%;
-    --card-grad-mid: 0 0% 8%;
-    --card-grad-end: 0 0% 6%;
+    --card-grad-start: 0 0% 13%;
+    --card-grad-mid: 0 0% 10%;
+    --card-grad-end: 0 0% 7%;
 
     --glass: 0 0% 10% / 0.8;
-    --glass-border: 110 100% 54% / 0.2;
+    --glass-border: 72 100% 50% / 0.2;
 
-    --glow-lime: 110 100% 54% / 0.5;
-    --glow-success: 110 100% 54% / 0.3;
+    --glow-lime: 72 100% 50% / 0.5;
+    --glow-success: 72 100% 50% / 0.3;
 
-    --sidebar-background: 0 0% 6%;
+    --sidebar-background: 0 0% 7%;
     --sidebar-foreground: 0 0% 93%;
-    --sidebar-primary: 110 100% 54%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent: 0 0% 15%;
+    --sidebar-primary: 72 100% 50%;
+    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-accent: 0 0% 16%;
     --sidebar-accent-foreground: 0 0% 93%;
-    --sidebar-border: 0 0% 15%;
-    --sidebar-ring: 110 100% 54%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 72 100% 50%;
   }
 
   .dark {
-    --background: 0 0% 4%;
+    --background: 0 0% 7%;
     --foreground: 0 0% 93%;
 
-    --card: 0 0% 10%;
+    --card: 0 0% 13%;
     --card-foreground: 0 0% 93%;
 
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 93%;
 
-    --primary: 110 100% 54%;
-    --primary-foreground: 0 0% 4%;
+    --primary: 72 100% 50%;
+    --primary-foreground: 0 0% 7%;
 
-    --secondary: 0 0% 15%;
+    --secondary: 0 0% 16%;
     --secondary-foreground: 0 0% 93%;
 
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 65%;
+    --muted: 0 0% 13%;
+    --muted-foreground: 0 0% 53%;
 
-    --accent: 110 100% 54%;
-    --accent-foreground: 0 0% 4%;
+    --accent: 72 100% 50%;
+    --accent-foreground: 0 0% 7%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
@@ -114,28 +125,28 @@
     --success: 164 80% 40%;
     --success-foreground: 0 0% 98%;
 
-    --border: 0 0% 15%;
-    --input: 0 0% 15%;
-    --ring: 110 100% 54%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 72 100% 50%;
 
-    --card-grad-start: 0 0% 10%;
-    --card-grad-mid: 0 0% 8%;
-    --card-grad-end: 0 0% 6%;
+    --card-grad-start: 0 0% 13%;
+    --card-grad-mid: 0 0% 10%;
+    --card-grad-end: 0 0% 7%;
 
     --glass: 0 0% 10% / 0.8;
-    --glass-border: 110 100% 54% / 0.2;
+    --glass-border: 72 100% 50% / 0.2;
 
-    --glow-lime: 110 100% 54% / 0.5;
-    --glow-success: 110 100% 54% / 0.3;
+    --glow-lime: 72 100% 50% / 0.5;
+    --glow-success: 72 100% 50% / 0.3;
 
-    --sidebar-background: 0 0% 6%;
+    --sidebar-background: 0 0% 7%;
     --sidebar-foreground: 0 0% 93%;
-    --sidebar-primary: 110 100% 54%;
-    --sidebar-primary-foreground: 0 0% 4%;
-    --sidebar-accent: 0 0% 15%;
+    --sidebar-primary: 72 100% 50%;
+    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-accent: 0 0% 16%;
     --sidebar-accent-foreground: 0 0% 93%;
-    --sidebar-border: 0 0% 15%;
-    --sidebar-ring: 110 100% 54%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 72 100% 50%;
   }
 }
 
@@ -270,12 +281,15 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--xorr-bg);
+    color: var(--xorr-text);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
   }
 }
 
@@ -299,10 +313,9 @@
     backdrop-filter: blur(12px);
   }
 
-  .glow-lime {
-    box-shadow: 0 0 40px hsl(var(--glow-lime)),
-      0 0 80px hsl(var(--glow-lime) / 0.5);
-  }
+  .glow-lime { box-shadow: var(--neon-lime, 0 0 16px rgba(204,255,0,0.55)); }
+  .border-lime { border: 1px solid rgba(204,255,0,0.35); }
+  .text-lime { color: var(--xorr-lime); }
 
   .glow-success {
     box-shadow: 0 0 20px hsl(var(--glow-success));
@@ -361,24 +374,61 @@
   }
 
   /* React Flow Custom Styles */
+  .react-flow__renderer {
+    background-color: #111111 !important;
+    background-image: radial-gradient(circle, rgba(204,255,0,0.12) 1px, transparent 1px) !important;
+    background-size: 24px 24px !important;
+  }
+
   .react-flow__node {
-    @apply cursor-pointer;
+    background: #1A1A1A !important;
+    border: 1px solid rgba(204,255,0,0.35) !important;
+    border-radius: 8px !important;
+    color: #EEEEEE !important;
+    font-family: var(--font-mono) !important;
+    transition: all 0.2s ease-in-out !important;
+  }
+
+  .react-flow__node.selected, .react-flow__node:focus {
+    border-color: #CCFF00 !important;
+    box-shadow: 0 0 8px rgba(204,255,0,0.45) !important;
+    outline: none !important;
+  }
+
+  .react-flow__node-header, .node-header {
+    color: #CCFF00 !important;
+    font-family: var(--font-display) !important;
+    font-weight: 800 !important;
+  }
+
+  .react-flow__node-body, .node-body {
+    color: #EEEEEE !important;
+    font-family: var(--font-mono) !important;
   }
 
   .react-flow__edge-path {
-    @apply stroke-2;
+    stroke: rgba(204, 255, 0, 0.7) !important;
+    stroke-width: 1.5px !important;
+  }
+
+  .react-flow__edge.animated .react-flow__edge-path {
+    stroke-dasharray: 8 4 !important;
+    animation: flow 1.5s linear infinite !important;
   }
 
   .react-flow__handle {
-    @apply border-2 border-white cursor-crosshair;
+    background: #CCFF00 !important;
+    border: 2px solid #111111 !important;
+    cursor: crosshair !important;
   }
 
   .react-flow__handle-connecting {
-    @apply bg-primary;
+    background: #CCFF00 !important;
   }
 
   .react-flow__minimap {
     @apply rounded-lg overflow-hidden;
+    background: #1A1A1A !important;
   }
 
   .react-flow__controls {
@@ -392,17 +442,13 @@
 
 /* React Flow v12 overrides (agent-builder canvas) */
 .react-flow__controls button {
-  background: #1f2937 !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  color: white !important;
+  background: #1A1A1A !important;
+  border-color: rgba(204, 255, 0, 0.1) !important;
+  color: #CCFF00 !important;
 }
 
 .react-flow__controls button:hover {
-  background: #374151 !important;
-}
-
-.react-flow__edge-path {
-  stroke-width: 1.5px;
+  background: #202020 !important;
 }
 
 /* ── Agent Builder micro-interactions ── */

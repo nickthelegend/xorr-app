@@ -81,6 +81,7 @@ export async function computeInference(
   request: ComputeRequest,
   endpoint = ZEROG_COMPUTE_ENDPOINT,
 ): Promise<ComputeResponse> {
+  // TODO: Replace with Mantle Compute endpoint
   const apiKey = request.apiKey ?? (typeof process !== 'undefined' ? process.env.ZEROG_COMPUTE_API_KEY : undefined)
 
   const body = {
@@ -141,6 +142,7 @@ export async function* streamComputeInference(
   request: ComputeRequest,
   endpoint = ZEROG_COMPUTE_ENDPOINT,
 ): AsyncGenerator<ComputeStreamChunk> {
+  // TODO: Replace with Mantle Compute endpoint
   const apiKey = request.apiKey ?? (typeof process !== 'undefined' ? process.env.ZEROG_COMPUTE_API_KEY : undefined)
 
   const body = {

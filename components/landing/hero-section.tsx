@@ -1,343 +1,242 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { Suspense, lazy } from "react";
-import Image from "next/image";
+import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-
-const Spline = lazy(() => import("@splinetool/react-spline"));
-
-function HeroSplineBackground() {
-  return (
-    <div
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100vh",
-        pointerEvents: "auto",
-        overflow: "hidden",
-      }}
-    >
-      <Suspense
-        fallback={
-          <div className="w-full h-screen bg-gradient-to-br from-black via-[#1a0d2e] to-black" />
-        }
-      >
-        <Spline
-          style={{
-            width: "100%",
-            height: "100vh",
-            pointerEvents: "auto",
-          }}
-          scene="https://prod.spline.design/us3ALejTXl6usHZ7/scene.splinecode"
-        />
-      </Suspense>
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100vh",
-          background: `
-            linear-gradient(to right, rgba(0, 0, 0, 0.8), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.8)),
-            linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.9))
-          `,
-          pointerEvents: "none",
-        }}
-      />
-    </div>
-  );
-}
-
-function ScreenshotSection({
-  screenshotRef,
-}: {
-  screenshotRef: React.RefObject<HTMLDivElement | null>;
-}) {
-  return (
-    <section className="relative z-10 container mx-auto px-4 md:px-6 lg:px-8 mt-11 md:mt-12">
-      <div
-        ref={screenshotRef}
-        className="bg-black rounded-xl overflow-hidden shadow-2xl border border-purple-500/20 w-full md:w-[80%] lg:w-[70%] mx-auto"
-      >
-        <Image
-          src="/swap-preview.png"
-          alt="Xorrga agentic trading co-pilot interface preview"
-          width={3420}
-          height={2224}
-          className="w-full h-auto"
-          priority
-        />
-      </div>
-    </section>
-  );
-}
-
-function HeroContent() {
-  return (
-    <div className="text-left text-white pt-16 sm:pt-24 md:pt-32 px-4 max-w-3xl">
-      <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold mb-4 leading-tight tracking-wide">
-        Trade smarter with
-        <br className="sm:hidden" /> AI co-pilot.
-      </h1>
-      <p className="text-base sm:text-lg md:text-xl mb-6 sm:mb-8 opacity-80 max-w-xl">
-        Xorrga is a six-agent AI co-pilot for market decisions, risk control,
-        strategy research, and chain-agnostic execution. Every signal comes
-        with a clear Decision Receipt you can question at any depth.
-      </p>
-      <div className="flex pointer-events-auto flex-col sm:flex-row items-start space-y-3 sm:space-y-0 sm:space-x-3">
-        <Link
-          href="/onboarding"
-          className="bg-purple-600/20 hover:bg-purple-600/30 text-white font-semibold py-2 sm:py-3 px-6 sm:px-8 rounded-full transition duration-300 w-full sm:w-auto border border-purple-500/30 text-center"
-          style={{ backdropFilter: "blur(8px)" }}
-        >
-          Launch Co-Pilot
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 function LandingHeader() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
-      <div className="relative max-w-7xl mx-auto px-6 py-4">
-        <nav className="flex items-center justify-between">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-          >
-            <div className="flex items-center gap-2.5 rounded-full bg-background/5 border border-border backdrop-blur-lg shadow-lg px-4 py-2">
-              <Image
-                src="/logo.png"
-                alt="Xorrga"
-                width={32}
-                height={32}
-                className="flex-shrink-0"
-              />
-              <span className="text-lg font-semibold text-foreground">
-                Xorrga
-              </span>
-            </div>
-          </Link>
+      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        {/* Logo */}
+        <Link
+          href="/"
+          className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+        >
+          <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#1A1A1A]/80 border border-[#2A2A2A] backdrop-blur-lg shadow-lg">
+            <span className="text-xl font-extrabold text-[#CCFF00] tracking-wider font-basel" style={{ fontFamily: "var(--font-display)" }}>
+              XORR
+            </span>
+            <sup className="text-[9px] font-bold text-[#CCFF00] bg-[rgba(204,255,0,0.15)] px-1 rounded">BETA</sup>
+          </div>
+        </Link>
 
-          {/* Right Section - Launch Button */}
-          <Link
-            href="/onboarding"
-            className="flex items-center gap-2.5 rounded-full bg-primary/10 border border-primary/30 backdrop-blur-lg shadow-lg px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/20 transition-colors"
-          >
-            Launch Co-Pilot
-          </Link>
-        </nav>
+        {/* Right Section - Launch App */}
+        <Link
+          href="/trade"
+          className="flex items-center gap-2.5 rounded-full bg-[#CCFF00] px-5 py-2.5 text-sm font-extrabold text-[#111111] hover:scale-[1.04] transition-all duration-300 shadow-[0_0_16px_rgba(204,255,0,0.45)] border-none"
+        >
+          Launch App
+        </Link>
       </div>
     </header>
   );
 }
 
-const stats = [
-  { label: "Specialized agents", value: "6", highlight: false },
-  { label: "Trading modes", value: "3", highlight: false },
-  { label: "Explanation depths", value: "4", highlight: false },
-  { label: "Risk veto", value: "Hard", highlight: true },
-];
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  },
-};
-
-function ProtocolStatsSection() {
+export function HeroSection() {
   return (
-    <section className="pt-0 pb-24 px-4 md:px-8">
-      <div className="container mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-medium text-white leading-tight mb-32">
-              Consensus before action.
-              <br />
-              Receipts after every decision.
-            </h2>
-            <p className="text-lg md:text-xl text-gray-400 mb-4 max-w-lg">
-              The engine combines data ingestion, signal generation, graph
-              relationships, market regime detection, risk management, and
-              execution into one auditable workflow.
-            </p>
-            <p className="text-lg md:text-xl text-gray-400 mb-8 max-w-lg">
-              The Conversation Layer reads the Decision Receipt directly, so
-              users can ask why a trade happened, what changed, and what the
-              maximum portfolio impact is.
-            </p>
-            <Link
-              href="/onboarding"
-              className="inline-flex items-center gap-2 bg-[#1a1a24] hover:bg-[#252532] text-white font-medium py-3 px-6 rounded-full transition-all duration-300 border border-gray-700/50 hover:border-gray-600 group"
-            >
-              Configure your mode
-              <svg
-                className="w-4 h-4 transition-transform group-hover:translate-x-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M14 5l7 7m0 0l-7 7m7-7H3"
-                />
-              </svg>
-            </Link>
-          </motion.div>
+    <section className="relative min-h-screen bg-[#111111] overflow-hidden flex flex-col justify-center py-20 z-10" style={{ fontFamily: "var(--font-display)" }}>
+      {/* CSS Keyframes & Utilities */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes flow {
+          to { stroke-dashoffset: -20; }
+        }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(24px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseDot {
+          0%, 100% { opacity: 0.3; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.2); }
+        }
+        @keyframes orbGlow {
+          0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.06; }
+          50% { transform: scale(1.1) translate(10px, -10px); opacity: 0.1; }
+        }
+        .animate-flow {
+          stroke-dasharray: 8, 4;
+          animation: flow 1.5s linear infinite;
+        }
+        .animate-fade-up {
+          opacity: 0;
+          animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .pulse-dot {
+          animation: pulseDot 2s infinite ease-in-out;
+        }
+        .animate-orb {
+          animation: orbGlow 8s infinite ease-in-out;
+        }
+        .text-glow-lime {
+          text-shadow: 0 0 20px rgba(204,255,0,0.35);
+        }
+      `}} />
 
-          {/* Right Stats Grid */}
-          <div className="w-full max-w-xl">
-            {/* Header with dotted pattern */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.4 }}
-              className="relative bg-[#1c1c24] rounded-2xl px-6 py-5 mb-4 overflow-hidden"
+      {/* Subtle perspective grid lines */}
+      <div className="absolute inset-0 opacity-20 pointer-events-none z-0" style={{
+        backgroundImage: `
+          linear-gradient(rgba(204,255,0,0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(204,255,0,0.04) 1px, transparent 1px)
+        `,
+        backgroundSize: '40px 40px',
+        transform: 'perspective(500px) rotateX(60deg) translateY(-200px) scale(2)',
+        transformOrigin: 'top center',
+      }} />
+
+      {/* Floating radial gradient bottom-left positioned */}
+      <div className="absolute -bottom-48 -left-48 w-[600px] h-[600px] rounded-full bg-[#CCFF00] blur-[150px] opacity-8 pointer-events-none z-0 animate-orb" />
+
+      {/* Navigation */}
+      <LandingHeader />
+
+      <div className="container mx-auto px-6 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mt-12">
+        {/* Left Column: Hero Text (55% or 7 cols) */}
+        <div className="lg:col-span-7 space-y-8 flex flex-col justify-center">
+          
+          {/* Top Badge */}
+          <div className="animate-fade-up" style={{ animationDelay: "100ms" }}>
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[rgba(204,255,0,0.3)] bg-[rgba(204,255,0,0.05)] text-[#CCFF00] text-xs font-semibold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-[#CCFF00] pulse-dot" />
+              Mantle Turing Test Hackathon 2026
+            </span>
+          </div>
+
+          {/* H1 Heading */}
+          <div className="space-y-3 animate-fade-up" style={{ animationDelay: "200ms" }}>
+            <h1 className="text-4xl sm:text-5xl md:text-[68px] font-extrabold text-white leading-[1.08] tracking-tight">
+              Autonomous AI Agents.
+              <br />
+              <span className="text-[#CCFF00] text-glow-lime">Intelligent Trading.</span>
+            </h1>
+          </div>
+
+          {/* Subheadline */}
+          <p className="text-base sm:text-lg text-[#888888] max-w-[540px] leading-relaxed animate-fade-up" style={{ animationDelay: "300ms", fontFamily: "var(--font-mono)" }}>
+            Build, backtest and deploy quantitative trading strategies with a visual DAG editor — powered by Mantle's execution layer.
+          </p>
+
+          {/* Two CTAs Side-by-Side */}
+          <div className="flex flex-wrap items-center gap-4 pt-2 animate-fade-up" style={{ animationDelay: "400ms" }}>
+            <Link
+              href="/trade"
+              className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-[#CCFF00] text-[#111111] font-extrabold tracking-wide hover:scale-[1.04] transition-all duration-300 shadow-[0_0_24px_rgba(204,255,0,0.55),0_0_48px_rgba(204,255,0,0.25)] hover:shadow-[0_0_32px_rgba(204,255,0,0.7),0_0_64px_rgba(204,255,0,0.35)]"
             >
-              <div
-                className="absolute inset-0 opacity-20"
-                style={{
-                  backgroundImage:
-                    "radial-gradient(circle, #5a5a62 1.5px, transparent 1.5px)",
-                  backgroundSize: "16px 16px",
-                }}
-              />
-              <div className="relative flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-green-500" />
-                <span className="text-gray-200 text-base font-medium">
-                  Xorrga Agent Stack
+              Launch App →
+            </Link>
+            <Link
+              href="/agent-builder"
+              className="inline-flex items-center justify-center px-8 py-4 rounded-xl border border-[rgba(204,255,0,0.4)] text-[#CCFF00] font-bold tracking-wide hover:bg-[rgba(204,255,0,0.08)] transition-all duration-300"
+            >
+              View Agent Builder
+            </Link>
+          </div>
+
+          {/* Stats Row */}
+          <div className="grid grid-cols-3 gap-6 pt-8 border-t border-[#2A2A2A] max-w-[540px] animate-fade-up" style={{ animationDelay: "500ms" }}>
+            <div>
+              <p className="text-2xl sm:text-3xl font-extrabold text-[#CCFF00]">12ms</p>
+              <p className="text-xs sm:text-sm text-[#888888]">Avg Execution</p>
+            </div>
+            <div className="border-l border-[#2A2A2A] pl-6">
+              <p className="text-2xl sm:text-3xl font-extrabold text-[#CCFF00]">ERC-8004</p>
+              <p className="text-xs sm:text-sm text-[#888888]">Agent NFTs</p>
+            </div>
+            <div className="border-l border-[#2A2A2A] pl-6">
+              <p className="text-2xl sm:text-3xl font-extrabold text-[#CCFF00]">Mantle L2</p>
+              <p className="text-xs sm:text-sm text-[#888888]">Powered By</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Agent DAG Preview (45% or 5 cols) */}
+        <div className="lg:col-span-5 w-full flex justify-center animate-fade-up" style={{ animationDelay: "300ms" }}>
+          <div className="w-full max-w-[420px] p-6 bg-[#1A1A1A] border border-[rgba(204,255,0,0.15)] rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.6)] relative overflow-hidden group">
+            {/* Ambient hover glow */}
+            <div className="absolute -inset-px bg-gradient-to-br from-[rgba(204,255,0,0.15)] to-transparent opacity-30 rounded-2xl group-hover:opacity-60 transition-opacity duration-500 pointer-events-none" />
+            
+            <div className="flex items-center justify-between mb-4 border-b border-[#2A2A2A] pb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#CCFF00] pulse-dot" />
+                <span className="text-xs text-[#EEEEEE] font-bold tracking-widest uppercase" style={{ fontFamily: "var(--font-mono)" }}>
+                  Agent DAG Preview
                 </span>
               </div>
-            </motion.div>
+              <span className="text-[10px] text-[#CCFF00] font-bold bg-[rgba(204,255,0,0.1)] px-2 py-0.5 rounded border border-[rgba(204,255,0,0.2)]">
+                LIVE
+              </span>
+            </div>
 
-            {/* 2x2 Grid */}
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-100px" }}
-              className="grid grid-cols-2 gap-4"
-            >
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={index}
-                  variants={itemVariants}
-                  className="relative"
-                >
-                  <div className="relative bg-[#1c1c24] rounded-3xl px-7 pt-6 pb-8 md:px-8 md:pt-7 md:pb-10 h-full flex flex-col justify-between min-h-[180px] md:min-h-[200px]">
-                    <p
-                      className={`text-base md:text-lg ${stat.highlight ? "text-green-500" : "text-gray-400"}`}
-                    >
-                      {stat.label}
-                    </p>
-                    <p
-                      className={`text-4xl md:text-5xl font-semibold tracking-tight ${stat.highlight ? "text-green-500" : "text-white"}`}
-                    >
-                      {stat.value}
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+            {/* SVG Visual DAG Editor Simulator */}
+            <svg className="w-full h-[280px]" viewBox="0 0 320 280">
+              {/* Flow connections (animated stroke dash-offset) */}
+              {/* Path 1: Price Feed -> AI Reasoning */}
+              <path
+                d="M 80 70 C 130 70, 130 140, 180 140"
+                fill="none"
+                stroke="url(#limeGradient)"
+                strokeWidth="2"
+                className="animate-flow"
+              />
+              {/* Path 2: Sentiment -> AI Reasoning */}
+              <path
+                d="M 80 210 C 130 210, 130 140, 180 140"
+                fill="none"
+                stroke="url(#limeGradient)"
+                strokeWidth="2"
+                className="animate-flow"
+              />
+              {/* Path 3: AI Reasoning -> Execute Order */}
+              <path
+                d="M 230 140 L 250 140"
+                fill="none"
+                stroke="url(#limeGradient)"
+                strokeWidth="2"
+                className="animate-flow"
+              />
+
+              {/* Gradients */}
+              <defs>
+                <linearGradient id="limeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#CCFF00" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#CCFF00" stopOpacity="1" />
+                </linearGradient>
+              </defs>
+
+              {/* Node 1: Price Feed */}
+              <g transform="translate(10, 45)">
+                <rect width="80" height="50" rx="8" fill="#202020" stroke="rgba(204,255,0,0.3)" strokeWidth="1.5" />
+                <text x="40" y="24" textAnchor="middle" fill="#CCFF00" fontSize="10" fontWeight="bold" fontFamily="var(--font-mono)">Price Feed</text>
+                <text x="40" y="38" textAnchor="middle" fill="#888888" fontSize="8" fontFamily="var(--font-mono)">MNT/USDT</text>
+                <circle cx="80" cy="25" r="4" fill="#CCFF00" />
+              </g>
+
+              {/* Node 2: Sentiment Ingestion */}
+              <g transform="translate(10, 185)">
+                <rect width="80" height="50" rx="8" fill="#202020" stroke="rgba(204,255,0,0.3)" strokeWidth="1.5" />
+                <text x="40" y="24" textAnchor="middle" fill="#CCFF00" fontSize="10" fontWeight="bold" fontFamily="var(--font-mono)">Sentiment</text>
+                <text x="40" y="38" textAnchor="middle" fill="#888888" fontSize="8" fontFamily="var(--font-mono)">Bybit Funding</text>
+                <circle cx="80" cy="25" r="4" fill="#CCFF00" />
+              </g>
+
+              {/* Node 3: AI Reasoning */}
+              <g transform="translate(140, 115)">
+                <rect width="90" height="50" rx="8" fill="#202020" stroke="#CCFF00" strokeWidth="1.8" className="shadow-lg" />
+                <text x="45" y="24" textAnchor="middle" fill="#CCFF00" fontSize="10" fontWeight="bold" fontFamily="var(--font-mono)">AI Reasoning</text>
+                <text x="45" y="38" textAnchor="middle" fill="#EEEEEE" fontSize="8" fontFamily="var(--font-mono)">Qwen3 Core</text>
+                <circle cx="0" cy="25" r="4" fill="#CCFF00" />
+                <circle cx="90" cy="25" r="4" fill="#CCFF00" />
+              </g>
+
+              {/* Node 4: Execute Order */}
+              <g transform="translate(250, 115)">
+                <rect width="70" height="50" rx="8" fill="#202020" stroke="rgba(204,255,0,0.3)" strokeWidth="1.5" />
+                <text x="35" y="24" textAnchor="middle" fill="#CCFF00" fontSize="10" fontWeight="bold" fontFamily="var(--font-mono)">Execute</text>
+                <text x="35" y="38" textAnchor="middle" fill="#888888" fontSize="8" fontFamily="var(--font-mono)">UniswapV2</text>
+                <circle cx="0" cy="25" r="4" fill="#CCFF00" />
+              </g>
+            </svg>
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-export function HeroSection() {
-  const screenshotRef = useRef<HTMLDivElement>(null);
-  const heroContentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (screenshotRef.current && heroContentRef.current) {
-        requestAnimationFrame(() => {
-          const scrollPosition = window.pageYOffset;
-          if (screenshotRef.current) {
-            screenshotRef.current.style.transform = `translateY(-${scrollPosition * 0.5}px)`;
-          }
-
-          const maxScroll = 400;
-          const opacity = 1 - Math.min(scrollPosition / maxScroll, 1);
-          if (heroContentRef.current) {
-            heroContentRef.current.style.opacity = opacity.toString();
-          }
-        });
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return (
-    <div className="relative bg-transparent font-basel">
-      <LandingHeader />
-
-      <div className="relative min-h-screen">
-        <div className="absolute inset-0 z-0 pointer-events-auto">
-          <HeroSplineBackground />
-        </div>
-
-        <div
-          ref={heroContentRef}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100vh",
-            display: "flex",
-            justifyContent: "flex-start",
-            alignItems: "center",
-            zIndex: 10,
-            pointerEvents: "none",
-          }}
-        >
-          <div className="container mx-auto">
-            <HeroContent />
-          </div>
-        </div>
-      </div>
-
-      <div
-        className="bg-transparent relative z-10"
-        style={{ marginTop: "-10vh" }}
-      >
-        <ScreenshotSection screenshotRef={screenshotRef} />
-        <ProtocolStatsSection />
-      </div>
-    </div>
   );
 }
