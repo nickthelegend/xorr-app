@@ -19,7 +19,7 @@ export type AppNavItem = {
 };
 
 export const APP_NAV_ITEMS: AppNavItem[] = [
-  { name: "Explore", url: "/explore", icon: Compass },
+  { name: "Explore", url: "/", icon: Compass },
   { name: "Trade", url: "/trade", icon: ArrowLeftRight },
   { name: "Liquidity", url: "/liquidity", icon: Droplets },
   { name: "Terminal", url: "/terminal", icon: FlaskConical, disabled: true },

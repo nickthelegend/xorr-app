@@ -7,7 +7,7 @@ export const APP_NAME = 'Xorr';
 
 export const ROUTES = {
   HOME: '/',
-  EXPLORE: '/explore',
+  EXPLORE: '/',
   TRADE: '/trade',
   PORTFOLIO: '/portfolio',
   TOKENS: '/cryptocurrencies',
