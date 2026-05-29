@@ -25,7 +25,7 @@ export const Header = () => {
   }, []);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    <header className="sticky top-0 w-full z-50 bg-[#111111] border-b border-[#2a2a2a]">
       <div className="relative max-w-7xl mx-auto px-6 py-4">
         <nav className="flex items-center gap-4">
           {/* Logo */}

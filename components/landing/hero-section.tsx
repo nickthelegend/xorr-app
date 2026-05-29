@@ -6,7 +6,7 @@ import Image from "next/image";
 
 function LandingHeader() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#111111] border-b border-[#2a2a2a]">
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
         {/* Logo */}
         <Link
@@ -100,7 +100,7 @@ export function HeroSection() {
           <div className="animate-fade-up" style={{ animationDelay: "100ms" }}>
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[rgba(204,255,0,0.3)] bg-[rgba(204,255,0,0.05)] text-[#CCFF00] text-xs font-semibold uppercase tracking-wider">
               <span className="w-2 h-2 rounded-full bg-[#CCFF00] pulse-dot" />
-              Mantle Turing Test Hackathon 2026
+              Sui Developer Hackathon 2026 (Built on Sui)
             </span>
           </div>
 
@@ -115,7 +115,7 @@ export function HeroSection() {
 
           {/* Subheadline */}
           <p className="text-base sm:text-lg text-[#888888] max-w-[540px] leading-relaxed animate-fade-up" style={{ animationDelay: "300ms", fontFamily: "var(--font-mono)" }}>
-            Build, backtest and deploy quantitative trading strategies with a visual DAG editor — powered by Mantle's execution layer.
+            Build, backtest and deploy quantitative trading strategies with a visual DAG editor — Built on Sui.
           </p>
 
           {/* Two CTAs Side-by-Side */}
@@ -135,18 +135,14 @@ export function HeroSection() {
           </div>
 
           {/* Stats Row */}
-          <div className="grid grid-cols-3 gap-6 pt-8 border-t border-[#2A2A2A] max-w-[540px] animate-fade-up" style={{ animationDelay: "500ms" }}>
+          <div className="grid grid-cols-2 gap-6 pt-8 border-t border-[#2A2A2A] max-w-[540px] animate-fade-up" style={{ animationDelay: "500ms" }}>
             <div>
               <p className="text-2xl sm:text-3xl font-extrabold text-[#CCFF00]">12ms</p>
               <p className="text-xs sm:text-sm text-[#888888]">Avg Execution</p>
             </div>
             <div className="border-l border-[#2A2A2A] pl-6">
-              <p className="text-2xl sm:text-3xl font-extrabold text-[#CCFF00]">ERC-8004</p>
-              <p className="text-xs sm:text-sm text-[#888888]">Agent NFTs</p>
-            </div>
-            <div className="border-l border-[#2A2A2A] pl-6">
-              <p className="text-2xl sm:text-3xl font-extrabold text-[#CCFF00]">Mantle L2</p>
-              <p className="text-xs sm:text-sm text-[#888888]">Powered By</p>
+              <p className="text-2xl sm:text-3xl font-extrabold text-[#CCFF00]">Built on Sui</p>
+              <p className="text-xs sm:text-sm text-[#888888]">Blockchain</p>
             </div>
           </div>
         </div>
@@ -209,7 +205,7 @@ export function HeroSection() {
               <g transform="translate(10, 45)">
                 <rect width="80" height="50" rx="8" fill="#202020" stroke="rgba(204,255,0,0.3)" strokeWidth="1.5" />
                 <text x="40" y="24" textAnchor="middle" fill="#CCFF00" fontSize="10" fontWeight="bold" fontFamily="var(--font-mono)">Price Feed</text>
-                <text x="40" y="38" textAnchor="middle" fill="#888888" fontSize="8" fontFamily="var(--font-mono)">MNT/USDT</text>
+                <text x="40" y="38" textAnchor="middle" fill="#888888" fontSize="8" fontFamily="var(--font-mono)">SUI/USDC</text>
                 <circle cx="80" cy="25" r="4" fill="#CCFF00" />
               </g>
 
@@ -234,7 +230,7 @@ export function HeroSection() {
               <g transform="translate(250, 115)">
                 <rect width="70" height="50" rx="8" fill="#202020" stroke="rgba(204,255,0,0.3)" strokeWidth="1.5" />
                 <text x="35" y="24" textAnchor="middle" fill="#CCFF00" fontSize="10" fontWeight="bold" fontFamily="var(--font-mono)">Execute</text>
-                <text x="35" y="38" textAnchor="middle" fill="#888888" fontSize="8" fontFamily="var(--font-mono)">UniswapV2</text>
+                <text x="35" y="38" textAnchor="middle" fill="#888888" fontSize="8" fontFamily="var(--font-mono)">Sui DEX</text>
                 <circle cx="0" cy="25" r="4" fill="#CCFF00" />
               </g>
             </svg>
