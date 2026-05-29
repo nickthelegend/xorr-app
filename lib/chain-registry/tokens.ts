@@ -1,4 +1,4 @@
-import type { Address } from 'viem'
+type Address = string;
 
 export const MANTLE_TOKENS = [
   { symbol: 'MNT',  name: 'Mantle',          address: '0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000' as Address, decimals: 18, logoURI: 'https://raw.githubusercontent.com/mantlenetworkio/mantle-token-lists/main/logos/MNT.png' },

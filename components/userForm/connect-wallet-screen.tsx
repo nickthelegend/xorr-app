@@ -1,10 +1,11 @@
 "use client";
 
-import { useConnectModal } from "@rainbow-me/rainbowkit";
+import { ConnectModal } from "@mysten/dapp-kit";
+import { useState } from "react";
 import { Wallet } from "lucide-react";
 
 export function ConnectWalletScreen() {
-  const { openConnectModal } = useConnectModal();
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -28,12 +29,17 @@ export function ConnectWalletScreen() {
             Onboarding is saved once per wallet. Connect to check your profile.
           </p>
 
-          <button
-            onClick={openConnectModal}
-            className="w-full py-3 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 active:scale-[0.98] transition-all duration-150"
-          >
-            Connect Wallet
-          </button>
+          <ConnectModal
+            open={isOpen}
+            onOpenChange={setIsOpen}
+            trigger={
+              <button
+                className="w-full py-3 px-6 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 active:scale-[0.98] transition-all duration-150"
+              >
+                Connect Wallet
+              </button>
+            }
+          />
         </div>
       </div>
     </div>

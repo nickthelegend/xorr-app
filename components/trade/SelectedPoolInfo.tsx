@@ -1,10 +1,6 @@
 "use client";
 
-import { useReadContract } from "wagmi";
-import { formatEther, Address } from "viem";
-import { CONTRACT_ADDRESSES, TOKENS } from "@/contracts/config";
-import { MultiTokenLiquidityPoolsABI } from "@/contracts/abis";
-import { getDefaultChainId } from '@/lib/chain-registry';
+import { usePoolDetails } from "@/hooks/use-pool-details";
 import { Droplet, DollarSign } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
@@ -14,45 +10,18 @@ interface SelectedPoolInfoProps {
 }
 
 export function SelectedPoolInfo({ token0Symbol, token1Symbol }: SelectedPoolInfoProps) {
-  const token0 = TOKENS[token0Symbol];
-  const token1 = TOKENS[token1Symbol];
-
-  // Get pool ID
-  const token0Addr = token0.address.toLowerCase() < token1.address.toLowerCase() 
-    ? token0.address as Address 
-    : token1.address as Address;
-  const token1Addr = token0.address.toLowerCase() < token1.address.toLowerCase() 
-    ? token1.address as Address 
-    : token0.address as Address;
-
-  const { data: poolId } = useReadContract({
-    address: CONTRACT_ADDRESSES.POOLS as Address,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: 'getPoolId',
-    args: [token0Addr, token1Addr],
-    chainId: getDefaultChainId(),
-  });
-
-  const { data: poolInfo } = useReadContract({
-    address: CONTRACT_ADDRESSES.POOLS as Address,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: 'getPoolInfo',
-    args: [poolId as bigint],
-    chainId: getDefaultChainId(),
-    query: {
-      enabled: poolId !== undefined,
-    },
-  });
+  const { poolInfo } = usePoolDetails(1, token0Symbol, token1Symbol);
 
   // Extract pool data
-  const reserve0 = poolInfo ? parseFloat(formatEther((poolInfo as any)[2] || BigInt(0))) : 0;
-  const reserve1 = poolInfo ? parseFloat(formatEther((poolInfo as any)[3] || BigInt(0))) : 0;
-  const totalSupply = poolInfo ? formatEther((poolInfo as any)[4] || BigInt(0)) : '0';
+  const reserve0 = poolInfo ? parseFloat(poolInfo.reserve0) : 0;
+  const reserve1 = poolInfo ? parseFloat(poolInfo.reserve1) : 0;
+  const totalSupply = poolInfo ? poolInfo.totalSupply : '0';
   
   const total = reserve0 + reserve1 || 1;
   const token0Percent = (reserve0 / total) * 100;
   const token1Percent = (reserve1 / total) * 100;
-  const tvl = reserve0 + reserve1;
+  const tvl = poolInfo ? poolInfo.tvl : 0;
+  const poolId = 1;
 
   return (
     <Card className="p-6">

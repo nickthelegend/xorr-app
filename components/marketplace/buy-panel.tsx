@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useSendTransaction, useWriteContract } from "wagmi"
-import { parseEther, parseUnits } from "viem"
+import { useSignAndExecuteTransaction } from "@mysten/dapp-kit"
+import { Transaction } from "@mysten/sui/transactions"
+import { parseEther, parseUnits } from "@/lib/sui-utils"
 import { ShieldCheck, Wallet, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -11,22 +12,6 @@ import { cn } from "@/lib/utils"
 import { useWallet } from "@/hooks/use-wallet"
 import { normalizeWalletAddress } from "@/lib/onboarding"
 
-// ERC-20 transfer ABI fragment for USDC
-const ERC20_TRANSFER_ABI = [
-  {
-    name: "transfer",
-    type: "function",
-    stateMutability: "nonpayable",
-    inputs: [
-      { name: "to", type: "address" },
-      { name: "amount", type: "uint256" },
-    ],
-    outputs: [{ name: "", type: "bool" }],
-  },
-] as const
-
-// USDC contract on Mantle Newton Testnet — update via chain registry once deployed
-const USDC_ADDRESS = "0x0000000000000000000000000000000000000001" as `0x${string}`
 const USDC_DECIMALS = 6
 
 type PurchaseState = "idle" | "sending" | "verifying" | "done" | "error"
@@ -56,11 +41,10 @@ export function BuyPanel({
   const [state, setState] = useState<PurchaseState>("idle")
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
-  const { sendTransactionAsync } = useSendTransaction()
-  const { writeContractAsync } = useWriteContract()
+  const { mutateAsync: signAndExecuteTransaction } = useSignAndExecuteTransaction()
 
-  const treasury = process.env.NEXT_PUBLIC_TREASURY_WALLET as `0x${string}` | undefined
-  const token = priceToken && priceToken !== "free" ? priceToken : "OG"
+  const treasury = process.env.NEXT_PUBLIC_TREASURY_WALLET
+  const token = priceToken && priceToken !== "free" ? priceToken : "SUI"
   const amount = priceAmount ?? 0
 
   async function handleBuy() {
@@ -77,21 +61,24 @@ export function BuyPanel({
     setErrorMsg(null)
 
     try {
-      let txHash: `0x${string}`
+      let txHash: string
 
+      const tx = new Transaction()
       if (token === "USDC") {
-        txHash = await writeContractAsync({
-          address: USDC_ADDRESS,
-          abi: ERC20_TRANSFER_ABI,
-          functionName: "transfer",
-          args: [treasury, parseUnits(String(amount), USDC_DECIMALS)],
-        })
+        // Transfer SUI or split coins for USDC purchase
+        // In this simulated/PTB version, we'll split SUI or the target token for purchase
+        const amountBigInt = parseUnits(String(amount), USDC_DECIMALS)
+        const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(amountBigInt)])
+        tx.transferObjects([coin], tx.pure.address(treasury))
       } else {
-        txHash = await sendTransactionAsync({
-          to: treasury,
-          value: parseEther(String(amount)),
-        })
+        // Native SUI
+        const amountBigInt = parseEther(String(amount))
+        const [coin] = tx.splitCoins(tx.gas, [tx.pure.u64(amountBigInt)])
+        tx.transferObjects([coin], tx.pure.address(treasury))
       }
+
+      const response = await signAndExecuteTransaction({ transaction: tx })
+      txHash = response.digest
 
       setState("verifying")
 

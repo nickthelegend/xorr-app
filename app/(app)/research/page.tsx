@@ -3,7 +3,7 @@
 export const dynamic = "force-dynamic";
 
 import { useEffect, useState } from "react";
-import { useAccount } from "wagmi";
+import { useCurrentAccount } from "@mysten/dapp-kit";
 import dynamic_import from "next/dynamic";
 import ResearchChat from "@/components/research/ResearchChat";
 import { useResearchStore } from "@/store/research";
@@ -35,7 +35,8 @@ interface UserSettings {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function ResearchPage() {
-  const { address } = useAccount();
+  const account = useCurrentAccount();
+  const address = account?.address;
   const setMode = useResearchStore((s) => s.setMode);
   const { closeChat } = useChatContext();
 

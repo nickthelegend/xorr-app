@@ -4,11 +4,7 @@ import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { RefreshCw, Share2, TrendingUp, Droplet, DollarSign, BarChart3, ExternalLink } from "lucide-react";
 import { SwapCardDex } from "@/components/trade/SwapCardDex";
-import { useReadContract } from "wagmi";
-import { formatEther, Address } from "viem";
-import { CONTRACT_ADDRESSES, TOKENS } from "@/contracts/config";
-import { MultiTokenLiquidityPoolsABI } from "@/contracts/abis";
-import { getExplorerLink, getDefaultChainId } from '@/lib/chain-registry';
+import { TOKENS, formatEther } from "@/lib/sui-utils";
 import { useWallet } from "@/hooks/use-wallet";
 import { usePoolDetails } from "@/hooks/use-pool-details";
 import { Button } from "@/components/ui/button";
@@ -25,53 +21,36 @@ import {
 import { cn } from "@/lib/utils";
 import { JAINE_SWAP_URL } from "@/lib/dex/jaine";
 
-// Map pool IDs to token pairs (based on deployment)
+// Map pool IDs to token pairs (based on Sui deployment)
 const POOL_PAIRS: { [key: string]: { token0: string; token1: string } } = {
-  "0": { token0: "USDC", token1: "USDTe" },
-  "1": { token0: "WETHe", token1: "USDC" },
-  "2": { token0: "WBTCe", token1: "WETHe" },
-  "3": { token0: "DAIe", token1: "USDC" },
-  "4": { token0: "LINKe", token1: "WETHe" },
-  "5": { token0: "JOE", token1: "WETHe" },
-  "6": { token0: "AAVEe", token1: "WETHe" },
-  "7": { token0: "PNG", token1: "DAIe" },
-  "8": { token0: "WBTCe", token1: "USDC" },
-  "9": { token0: "WAVAX", token1: "USDC" },
+  "0": { token0: "XORR", token1: "USDO" },
+  "1": { token0: "SUI", token1: "XORR" },
+  "2": { token0: "SUI", token1: "USDO" },
 };
 
 export default function PoolPage() {
   const params = useParams();
   const poolId = Number(params.id);
   const router = useRouter();
-  const { address, isConnected } = useWallet();
+  const { isConnected } = useWallet();
   const [timeRange, setTimeRange] = useState("1D");
   const [showSwap, setShowSwap] = useState(false);
   const openJaineSwap = () => {
     window.open(JAINE_SWAP_URL, "_blank", "noopener,noreferrer");
   };
 
-  const poolPair = POOL_PAIRS[poolId];
+  const poolPair = POOL_PAIRS[poolId] || POOL_PAIRS["0"];
   const token0 = poolPair ? TOKENS[poolPair.token0] : null;
   const token1 = poolPair ? TOKENS[poolPair.token1] : null;
 
   // Use the real pool details hook
   const { poolInfo, transactions, isLoadingTxs, refetch } = usePoolDetails(
     poolId,
-    poolPair?.token0 || 'USDC',
-    poolPair?.token1 || 'USDTe'
+    poolPair?.token0 || 'XORR',
+    poolPair?.token1 || 'USDO'
   );
 
-  // Get user position
-  const { data: userPosition } = useReadContract({
-    address: CONTRACT_ADDRESSES.POOLS as Address,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: 'getUserPosition',
-    args: [BigInt(poolId), address as Address],
-    chainId: getDefaultChainId(),
-    query: {
-      enabled: !!address,
-    },
-  });
+  const userPosition = undefined;
 
   if (!poolPair || !token0 || !token1) {
     return (
@@ -137,7 +116,7 @@ export default function PoolPage() {
                         </Badge>
                       )}
                       <Badge variant="secondary" className="text-xs">
-                        Avalanche DEX
+                        Sui DEX
                       </Badge>
                       <Badge variant="secondary" className="text-xs">
                         0.3% Fee
@@ -298,7 +277,7 @@ export default function PoolPage() {
                           </TableCell>
                           <TableCell className="text-right">
                             <a
-                              href={getExplorerLink(getDefaultChainId(), 'address', tx.wallet)}
+                              href={`https://suiscan.xyz/mainnet/account/${tx.wallet}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-primary hover:underline font-mono text-xs"
@@ -308,7 +287,7 @@ export default function PoolPage() {
                           </TableCell>
                           <TableCell className="text-right">
                             <a
-                              href={getExplorerLink(getDefaultChainId(), 'tx', tx.txHash)}
+                              href={`https://suiscan.xyz/mainnet/tx/${tx.txHash}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-muted-foreground hover:text-primary"
@@ -531,17 +510,17 @@ export default function PoolPage() {
                 <div>
                   <div className="text-muted-foreground mb-1">Contract</div>
                   <a
-                    href={getExplorerLink(getDefaultChainId(), 'address', CONTRACT_ADDRESSES.POOLS)}
+                    href="https://suiscan.xyz/mainnet/object/0x892a4e223f022bc4e527c102c912a3ef84101sui_registry"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-primary hover:underline font-mono text-xs"
                   >
-                    {CONTRACT_ADDRESSES.POOLS.slice(0, 6)}...{CONTRACT_ADDRESSES.POOLS.slice(-4)}
+                    0x892a...84101
                   </a>
                 </div>
                 <div>
                   <div className="text-muted-foreground mb-1">Network</div>
-                  <div className="font-medium">Mantle Network</div>
+                  <div className="font-medium">Sui Mainnet</div>
                 </div>
               </div>
             </Card>

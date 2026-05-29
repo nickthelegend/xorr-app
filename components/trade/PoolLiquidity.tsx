@@ -2,37 +2,15 @@
 
 import { Droplet, Clock, DollarSign } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { useReadContract } from "wagmi";
-import { CONTRACT_ADDRESSES, TOKENS } from "@/contracts/config";
-import { MultiTokenLiquidityPoolsABI } from "@/contracts/abis";
-import { getDefaultChainId } from '@/lib/chain-registry';
-import { formatEther, Address } from "viem";
+import { usePoolDetails } from "@/hooks/use-pool-details";
 
 export function PoolLiquidity() {
-  // Get pool info for USDC/USDTe pool
-  const { data: poolId } = useReadContract({
-    address: CONTRACT_ADDRESSES.POOLS as Address,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: 'getPoolId',
-    args: [TOKENS.USDC.address as Address, TOKENS.USDTe.address as Address],
-    chainId: getDefaultChainId(),
-  });
-
-  const { data: poolInfo } = useReadContract({
-    address: CONTRACT_ADDRESSES.POOLS as Address,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: 'getPoolInfo',
-    args: [poolId as bigint],
-    chainId: getDefaultChainId(),
-    query: {
-      enabled: !!poolId,
-    },
-  });
+  const { poolInfo } = usePoolDetails(1, 'XORR', 'USDO');
 
   // Extract pool data with fallbacks
-  const token0Reserve = poolInfo ? parseFloat(formatEther((poolInfo as any)[2] || BigInt(0))) : 0;
-  const token1Reserve = poolInfo ? parseFloat(formatEther((poolInfo as any)[3] || BigInt(0))) : 0;
-  const totalSupply = poolInfo ? formatEther((poolInfo as any)[4] || BigInt(0)) : '0';
+  const token0Reserve = poolInfo ? parseFloat(poolInfo.reserve0) : 0;
+  const token1Reserve = poolInfo ? parseFloat(poolInfo.reserve1) : 0;
+  const totalSupply = poolInfo ? poolInfo.totalSupply : '0';
 
   const total = token0Reserve + token1Reserve || 1; // Prevent division by zero
   const token0Percent = (token0Reserve / total) * 100;
@@ -49,7 +27,7 @@ export function PoolLiquidity() {
           <div>
             <h3 className="font-semibold text-lg">Pool Liquidity</h3>
             <Badge variant="outline" className="text-xs mt-1">
-              USDC/USDTe
+              XORR/USDO
             </Badge>
           </div>
         </div>
@@ -58,14 +36,14 @@ export function PoolLiquidity() {
           <span className="font-medium">Live</span>
         </div>
       </div>
-
+ 
       {/* Reserve Visualization */}
       <div className="space-y-4 mb-6">
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-gradient-to-r from-primary to-primary/60" />
-              <span className="font-medium">USDC</span>
+              <span className="font-medium">XORR</span>
             </div>
             <span className="text-muted-foreground">{token0Percent.toFixed(1)}%</span>
           </div>
@@ -78,12 +56,12 @@ export function PoolLiquidity() {
             </div>
           </div>
         </div>
-
+ 
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-gradient-to-r from-success to-success/60" />
-              <span className="font-medium">USDTe</span>
+              <span className="font-medium">USDO</span>
             </div>
             <span className="text-muted-foreground">{token1Percent.toFixed(1)}%</span>
           </div>
@@ -97,7 +75,7 @@ export function PoolLiquidity() {
           </div>
         </div>
       </div>
-
+ 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-3">
         <div className="bg-gradient-to-br from-primary/5 to-primary/[0.02] rounded-xl p-4 border border-primary/10 hover:border-primary/20 transition-all">
@@ -106,20 +84,20 @@ export function PoolLiquidity() {
               <DollarSign className="w-4 h-4 text-primary" />
             </div>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              USDC
+              XORR
             </p>
           </div>
           <p className="text-2xl font-bold mb-1">{token0Reserve.toFixed(2)}</p>
           <p className="text-xs text-muted-foreground">Reserve Balance</p>
         </div>
-
+ 
         <div className="bg-gradient-to-br from-success/5 to-success/[0.02] rounded-xl p-4 border border-success/10 hover:border-success/20 transition-all">
           <div className="flex items-center gap-2 mb-2">
             <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center">
               <DollarSign className="w-4 h-4 text-success" />
             </div>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              USDTe
+              USDO
             </p>
           </div>
           <p className="text-2xl font-bold mb-1">{token1Reserve.toFixed(2)}</p>

@@ -1,18 +1,22 @@
-import { defineChain } from 'viem'
-import { mainnet } from 'viem/chains'
 import type { ChainConfig } from '../types'
 
-// viem's bundled mainnet RPC (eth.merkle.io) blocks browser requests via CORS.
-// Override with Cloudflare's public endpoint which allows all origins.
 const ETH_RPC = process.env.NEXT_PUBLIC_ETH_RPC ?? 'https://cloudflare-eth.com'
 
-const mainnetWithCors = defineChain({
-  ...mainnet,
+export const mainnet = {
+  id: 1,
+  name: 'Ethereum',
+  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
   rpcUrls: {
-    ...mainnet.rpcUrls,
     default: { http: [ETH_RPC] },
+    public: { http: [ETH_RPC] },
   },
-})
+  blockExplorers: {
+    default: { name: 'Etherscan', url: 'https://etherscan.io' },
+  },
+  testnet: false,
+}
+
+export const mainnetWithCors = mainnet;
 
 export const ethereumConfig: ChainConfig = {
   chain: mainnetWithCors,

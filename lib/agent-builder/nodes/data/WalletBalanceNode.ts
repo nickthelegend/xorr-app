@@ -11,7 +11,7 @@ const ERC20_ABI = [
 
 // Resolved once at module load from the chain registry
 const _config = getChainConfig(getDefaultChainId())
-const _nativeSymbol = _config.chain.nativeCurrency.symbol
+const _nativeSymbol = _config.chain.nativeCurrency?.symbol ?? "SUI"
 const _tokenSymbols = Object.keys(_config.tokens)
 
 export class WalletBalanceNode extends BaseNode {

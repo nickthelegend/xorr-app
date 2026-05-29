@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useAccount } from "wagmi";
+import { useCurrentAccount } from "@mysten/dapp-kit";
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StepIndicator } from "./step-indicator";
@@ -102,7 +102,8 @@ const slideVariants = {
 
 export function MultiStepForm() {
   const router = useRouter();
-  const { address } = useAccount();
+  const account = useCurrentAccount();
+  const address = account?.address;
 
   const [[currentStep, direction], setPage] = useState<[number, number]>([1, 0]);
   const [answers, setAnswers] = useState<FormAnswers>(initialAnswers);

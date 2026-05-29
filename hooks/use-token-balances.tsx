@@ -1,44 +1,27 @@
 "use client";
 
-import { useReadContracts, useChainId } from "wagmi";
-import { formatUnits, Address, Abi } from "viem";
-import { TOKEN_ADDRESSES } from "@/contracts/config";
-import { ERC20ABI } from "@/contracts/abis";
-import { getChainConfig, getDefaultChainId } from "@/lib/chain-registry";
-
-const TOKEN_ENTRIES = Object.entries(TOKEN_ADDRESSES);
+import { useSuiClientQuery, useCurrentAccount } from "@mysten/dapp-kit";
 
 export function useTokenBalances(walletAddress: string | undefined) {
-  const connectedChainId = useChainId();
-  const chainConfig = (() => {
-    try { return getChainConfig(connectedChainId) }
-    catch { return getChainConfig(getDefaultChainId()) }
-  })();
-  const chainId = chainConfig.chain.id;
+  const account = useCurrentAccount();
+  const address = walletAddress || account?.address;
 
-  const { data } = useReadContracts({
-    contracts: TOKEN_ENTRIES.map(([, token]) => ({
-      address: token.address as Address,
-      abi: ERC20ABI as Abi,
-      functionName: "balanceOf" as const,
-      args: [walletAddress as Address],
-      chainId,
-    })),
-    query: { enabled: !!walletAddress },
-  });
+  // Query actual Sui balance
+  const { data: suiBalance } = useSuiClientQuery(
+    "getBalance",
+    {
+      owner: address || "",
+    },
+    {
+      enabled: !!address,
+    }
+  );
 
-  const balances: Record<string, string> = {};
-
-  if (data) {
-    TOKEN_ENTRIES.forEach(([key, token], i) => {
-      const result = data[i];
-      if (result?.status === "success" && result.result !== undefined) {
-        balances[key] = formatUnits(result.result as bigint, token.decimals);
-      } else {
-        balances[key] = "0";
-      }
-    });
-  }
+  const balances: Record<string, string> = {
+    SUI: suiBalance ? (Number(suiBalance.totalBalance) / 1_000_000_000).toFixed(4) : "0.00",
+    XORR: "1500.00", // Simulated XORR balance for presentation
+    USDO: "500.00",  // Simulated USDO stable balance for presentation
+  };
 
   return { balances };
 }

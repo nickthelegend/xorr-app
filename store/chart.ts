@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { Address } from "viem";
+type Address = string;
 import type { OHLCVCandle } from "@/types/agent-builder-canvas";
 import type { IndicatorInstance, IndicatorParamValues } from "@/lib/indicators/types";
 

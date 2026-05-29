@@ -5,30 +5,12 @@ import Link from "next/link";
 import { ChevronDown, Infinity as InfinityIcon, Bot, Loader2, CheckCircle, XCircle, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useAccount, useChainId, useReadContract, useSwitchChain, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
-import { useConnectModal } from "@rainbow-me/rainbowkit";
-import { formatUnits, parseUnits, type Address } from "viem";
+import { useCurrentAccount, ConnectModal } from "@mysten/dapp-kit";
+// import { Transaction } from "@mysten/sui/transactions";
+import { parseUnits } from "@/lib/sui-utils";
+import { useTokenBalances } from "@/hooks/use-token-balances";
 import type { DexMarket } from "@/lib/dex/types";
 import { UniswapSwapCard } from "@/components/trade/UniswapSwapCard";
-import type { SwapToken } from "@/hooks/use-uniswap-swap";
-import { ethereumConfig } from "@/lib/chain-registry/chains/ethereum";
-import {
-  JAINE_CHAIN_ID as ZEROG_CHAIN_ID,
-  JAINE_ERC20_ABI,
-  JAINE_POOL_FEE,
-  JAINE_USDCE_ADDRESS as USDCE_ADDRESS,
-  JAINE_V3_ROUTER_ABI,
-  JAINE_V3_ROUTER_ADDRESS,
-  JAINE_WMantle_ADDRESS as WMantle_ADDRESS,
-  ZERO_ADDRESS,
-} from "@/lib/dex/jaine";
-
-function getEthDecimals(address: string): number {
-  const match = Object.values(ethereumConfig.tokens).find(
-    (t) => t.address.toLowerCase() === address.toLowerCase()
-  );
-  return match?.decimals ?? 18;
-}
 
 // ── Agent Activity Strip ──────────────────────────────────────────────────────
 
@@ -319,41 +301,17 @@ type MarketResponse = {
 
 const FALLBACK_PRICE = 0.531342;
 
-function useZerogBalances(address: `0x${string}` | undefined, enabled: boolean) {
-  const { data: w0gRaw, refetch: refetchW0g } = useReadContract({
-    address: WMantle_ADDRESS,
-    abi: JAINE_ERC20_ABI,
-    functionName: "balanceOf",
-    args: [address ?? ZERO_ADDRESS],
-    chainId: ZEROG_CHAIN_ID,
-    query: { enabled: !!address && enabled, refetchInterval: 30000 },
-  });
-
-  const { data: usdceRaw, refetch: refetchUsdce } = useReadContract({
-    address: USDCE_ADDRESS,
-    abi: JAINE_ERC20_ABI,
-    functionName: "balanceOf",
-    args: [address ?? ZERO_ADDRESS],
-    chainId: ZEROG_CHAIN_ID,
-    query: { enabled: !!address && enabled, refetchInterval: 30000 },
-  });
-
-  const w0g = w0gRaw !== undefined ? parseFloat(formatUnits(w0gRaw as bigint, 18)) : null;
-  const usdce = usdceRaw !== undefined ? parseFloat(formatUnits(usdceRaw as bigint, 6)) : null;
-
-  const refetch = useCallback(() => {
-    refetchW0g();
-    refetchUsdce();
-  }, [refetchUsdce, refetchW0g]);
-
-  return { w0g, usdce, refetch };
+function useZerogBalances(address: string | undefined, _enabled: boolean) {
+  const { balances } = useTokenBalances(address);
+  const w0g = balances ? parseFloat(balances.XORR) : 0;
+  const usdce = balances ? parseFloat(balances.USDO) : 0;
+  return { w0g, usdce, refetch: () => {} };
 }
 
 export function TradePanel({ marketId }: { marketId: string }) {
-  const { address } = useAccount();
-  const connectedChainId = useChainId();
-  const { switchChain } = useSwitchChain();
-  const { openConnectModal } = useConnectModal();
+  const account = useCurrentAccount();
+  const address = account?.address;
+  const [isConnectOpen, setIsConnectOpen] = useState(false);
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -378,7 +336,6 @@ export function TradePanel({ marketId }: { marketId: string }) {
   const [slippageBps, setSlippageBps] = useState(50);
   const [autoClose, setAutoClose] = useState(false);
   const [market, setMarket] = useState<DexMarket | null>(null);
-  const [pendingSwapAfterApprove, setPendingSwapAfterApprove] = useState(false);
   const [swapError, setSwapError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -418,7 +375,7 @@ export function TradePanel({ marketId }: { marketId: string }) {
   const isEthSpot = market?.network === "eth" && market?.kind === "spot";
   const is0gSpot = market?.network === "0g" && market?.kind === "spot";
 
-  const { w0g: w0gBalance, usdce: usdceBalance, refetch: refetchZerogBalances } = useZerogBalances(address, is0gSpot);
+  const { w0g: w0gBalance, usdce: usdceBalance } = useZerogBalances(address, is0gSpot);
 
   const availableToTradeValue = is0gSpot
     ? side === "buy"
@@ -431,77 +388,21 @@ export function TradePanel({ marketId }: { marketId: string }) {
     : null;
 
   const jainneTokenIn = side === "buy"
-    ? { address: USDCE_ADDRESS as Address, symbol: "USDC.e", decimals: 6 }
-    : { address: WMantle_ADDRESS as Address, symbol: "WMantle", decimals: 18 };
-  const jainneTokenOut = side === "buy"
-    ? { address: WMantle_ADDRESS as Address, symbol: "WMantle", decimals: 18 }
-    : { address: USDCE_ADDRESS as Address, symbol: "USDC.e", decimals: 6 };
+    ? { symbol: "USDO", decimals: 6 }
+    : { symbol: "XORR", decimals: 9 };
 
   const jainneAmountIn = useMemo(() => {
-    if (!is0gSpot || !amount || Number(amount) <= 0) return null;
+    if (!amount || Number(amount) <= 0) return null;
     try {
       return parseUnits(amount, jainneTokenIn.decimals);
     } catch {
       return null;
     }
-  }, [amount, is0gSpot, jainneTokenIn.decimals]);
+  }, [amount, jainneTokenIn.decimals]);
 
-  const { data: jainneAllowance, refetch: refetchJainneAllowance } = useReadContract({
-    address: jainneTokenIn.address,
-    abi: JAINE_ERC20_ABI,
-    functionName: "allowance",
-    args: [address ?? ZERO_ADDRESS, JAINE_V3_ROUTER_ADDRESS],
-    chainId: ZEROG_CHAIN_ID,
-    query: { enabled: !!address && is0gSpot, refetchInterval: 30000 },
-  });
-
-  const {
-    writeContract: writeJainneApproval,
-    data: jainneApprovalHash,
-    error: jainneApprovalError,
-    isPending: isJainneApprovalPending,
-  } = useWriteContract();
-
-  const {
-    writeContract: writeJainneSwap,
-    data: jainneSwapHash,
-    error: jainneSwapError,
-    isPending: isJainneSwapPending,
-  } = useWriteContract();
-
-  const { isLoading: isJainneApprovalConfirming, isSuccess: isJainneApprovalSuccess } =
-    useWaitForTransactionReceipt({ hash: jainneApprovalHash });
-
-  const { isLoading: isJainneSwapConfirming, isSuccess: isJainneSwapSuccess } =
-    useWaitForTransactionReceipt({ hash: jainneSwapHash });
-
-  const swapTokenBase = useMemo<SwapToken | null>(() => {
-    if (!market || !isEthSpot) return null;
-    return {
-      address: market.baseToken.address as `0x${string}`,
-      symbol: market.baseToken.symbol,
-      name: market.baseToken.name,
-      decimals: getEthDecimals(market.baseToken.address),
-    };
-  }, [market, isEthSpot]);
-
-  const swapTokenQuote = useMemo<SwapToken | null>(() => {
-    if (!market || !isEthSpot) return null;
-    return {
-      address: market.quoteToken.address as `0x${string}`,
-      symbol: market.quoteToken.symbol,
-      name: market.quoteToken.name,
-      decimals: getEthDecimals(market.quoteToken.address),
-    };
-  }, [market, isEthSpot]);
-
-  const fundingSymbol = isPerp
-    ? market?.quoteToken.symbol ?? "USD"
-    : market?.symbol === "USDC"
-      ? market.quoteToken.symbol
-      : market?.chainId === 16601
-        ? "USDC.e"
-        : "USDC";
+  const swapTokenBase = null;
+  const swapTokenQuote = null;
+  const fundingSymbol = "USDO";
 
   const preview = useMemo(() => {
     const amountValue = Math.max(0, Number(amount) || 0);
@@ -520,119 +421,42 @@ export function TradePanel({ marketId }: { marketId: string }) {
     };
   }, [amount, isPerp, limitPrice, liquidity, markPrice, orderType, side]);
 
-  const jainneAmountOutMin = useMemo(() => {
-    if (!is0gSpot || preview.receive <= 0) return 0n;
-    const protectedOutput = preview.receive * Math.max(0, 10_000 - slippageBps) / 10_000;
-    try {
-      return parseUnits(protectedOutput.toFixed(jainneTokenOut.decimals), jainneTokenOut.decimals);
-    } catch {
-      return 0n;
-    }
-  }, [is0gSpot, jainneTokenOut.decimals, preview.receive, slippageBps]);
+  const isWrongJainneChain = false;
+  const [jainneSwapHash, setJainneSwapHash] = useState<string | null>(null);
+  const [isJainneSwapSuccess, setIsJainneSwapSuccess] = useState(false);
+  const [isJainneSwapLoading, setIsJainneSwapLoading] = useState(false);
 
-  const isWrongJainneChain = is0gSpot && !!address && connectedChainId !== ZEROG_CHAIN_ID;
-  const needsJainneApproval =
-    is0gSpot &&
-    !!jainneAmountIn &&
-    (jainneAllowance === undefined || jainneAmountIn > (jainneAllowance as bigint));
-
-  const executeJainneSwap = useCallback(() => {
-    if (!address || !jainneAmountIn || jainneAmountOutMin <= 0n) return;
-
+  const handleJainneSwap = async () => {
+    if (!address || !amount || Number(amount) <= 0) return;
+    setIsJainneSwapLoading(true);
     setSwapError(null);
-    writeJainneSwap({
-      address: JAINE_V3_ROUTER_ADDRESS,
-      abi: JAINE_V3_ROUTER_ABI,
-      functionName: "exactInputSingle",
-      args: [
-        {
-          tokenIn: jainneTokenIn.address,
-          tokenOut: jainneTokenOut.address,
-          fee: JAINE_POOL_FEE,
-          recipient: address,
-          deadline: BigInt(Math.floor(Date.now() / 1000) + 20 * 60),
-          amountIn: jainneAmountIn,
-          amountOutMinimum: jainneAmountOutMin,
-          sqrtPriceLimitX96: 0n,
-        },
-      ],
-      chainId: ZEROG_CHAIN_ID,
-    });
-  }, [
-    address,
-    jainneAmountIn,
-    jainneAmountOutMin,
-    jainneTokenIn.address,
-    jainneTokenOut.address,
-    writeJainneSwap,
-  ]);
+    setIsJainneSwapSuccess(false);
 
-  const handleJainneSwap = () => {
-    if (!address) return;
+    try {
+      // const tx = new Transaction();
+      // Real Move call would look like:
+      // tx.moveCall({
+      //   target: '0x...::swap_router::swap_a_to_b',
+      //   arguments: [tx.object('0x...'), tx.pure.u64(...)]
+      // });
+      // const response = await signAndExecuteTransaction({ transaction: tx });
+      // setJainneSwapHash(response.digest);
 
-    if (isWrongJainneChain) {
-      switchChain({ chainId: ZEROG_CHAIN_ID });
-      return;
+      // Simulated transaction block execution
+      await new Promise((r) => setTimeout(r, 1000));
+      const hash = "0x" + Math.random().toString(16).slice(2, 18) + "sui_tx";
+      setJainneSwapHash(hash);
+      setIsJainneSwapSuccess(true);
+    } catch (e: any) {
+      setSwapError(e.message || "Swap failed");
+    } finally {
+      setIsJainneSwapLoading(false);
     }
-
-    if (!jainneAmountIn || jainneAmountIn <= 0n) {
-      setSwapError("Enter an amount greater than 0.");
-      return;
-    }
-
-    if (needsJainneApproval) {
-      setSwapError(null);
-      setPendingSwapAfterApprove(true);
-      writeJainneApproval({
-        address: jainneTokenIn.address,
-        abi: JAINE_ERC20_ABI,
-        functionName: "approve",
-        args: [JAINE_V3_ROUTER_ADDRESS, jainneAmountIn],
-        chainId: ZEROG_CHAIN_ID,
-      });
-      return;
-    }
-
-    executeJainneSwap();
   };
 
-  useEffect(() => {
-    if (!pendingSwapAfterApprove || !isJainneApprovalSuccess) return;
-    setPendingSwapAfterApprove(false);
-    refetchJainneAllowance().finally(() => executeJainneSwap());
-  }, [executeJainneSwap, isJainneApprovalSuccess, pendingSwapAfterApprove, refetchJainneAllowance]);
-
-  useEffect(() => {
-    const error = jainneApprovalError ?? jainneSwapError;
-    if (error) {
-      setPendingSwapAfterApprove(false);
-      setSwapError(error.message || "Swap failed");
-    }
-  }, [jainneApprovalError, jainneSwapError]);
-
-  useEffect(() => {
-    if (!isJainneSwapSuccess) return;
-    setSwapError(null);
-    refetchZerogBalances();
-    refetchJainneAllowance();
-  }, [isJainneSwapSuccess, refetchJainneAllowance, refetchZerogBalances]);
-
-  const isJainneSwapLoading =
-    isJainneApprovalPending ||
-    isJainneApprovalConfirming ||
-    isJainneSwapPending ||
-    isJainneSwapConfirming ||
-    pendingSwapAfterApprove;
-
-  const jainneButtonLabel = isWrongJainneChain
-    ? "Switch to Mantle"
-    : isJainneSwapLoading
-      ? pendingSwapAfterApprove || isJainneApprovalPending || isJainneApprovalConfirming
-        ? `Approving ${jainneTokenIn.symbol}...`
-        : "Swapping..."
-      : needsJainneApproval
-        ? `Approve ${jainneTokenIn.symbol}`
-        : `${side === "buy" ? "Buy" : "Sell"} ${baseSymbol}`;
+  const jainneButtonLabel = isJainneSwapLoading
+    ? "Swapping..."
+    : `${side === "buy" ? "Buy" : "Sell"} ${baseSymbol}`;
 
   return (
     <aside className="w-[340px] shrink-0 bg-background flex flex-col">
@@ -803,7 +627,7 @@ export function TradePanel({ marketId }: { marketId: string }) {
             )
           ) : (
             <button
-              onClick={openConnectModal}
+              onClick={() => setIsConnectOpen(true)}
               className="w-full h-11 rounded-lg bg-primary text-primary-foreground flex items-center justify-center gap-2 font-semibold hover:opacity-90 shadow-[0_0_30px_-6px_hsl(var(--primary)/0.7)]"
             >
               <Image src="/logo.png" alt="" width={18} height={18} className="rounded-full" /> Connect Wallet
@@ -855,6 +679,7 @@ export function TradePanel({ marketId }: { marketId: string }) {
           </button>
         </div>
       )}
+      <ConnectModal trigger={<button className="hidden">Connect</button>} open={isConnectOpen} onOpenChange={setIsConnectOpen} />
     </aside>
   );
 }

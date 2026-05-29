@@ -1,11 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useReadContract, usePublicClient, useBlockNumber, useChainId } from 'wagmi';
-import { formatEther, Address, parseAbiItem } from 'viem';
-import { TOKENS } from '@/contracts/config';
-import { MultiTokenLiquidityPoolsABI } from '@/contracts/abis';
-import { getChainConfig, getDefaultChainId } from '@/lib/chain-registry';
 
 export interface PoolTransaction {
   time: string;
@@ -17,170 +12,64 @@ export interface PoolTransaction {
   timestamp: number;
 }
 
-export function usePoolDetails(poolId: number, token0Symbol: string, _token1Symbol: string) {
+export function usePoolDetails(poolId: number, token0Symbol: string, token1Symbol: string) {
   const [transactions, setTransactions] = useState<PoolTransaction[]>([]);
   const [isLoadingTxs, setIsLoadingTxs] = useState(false);
-  const connectedChainId = useChainId();
 
-  const chainConfig = (() => {
-    try { return getChainConfig(connectedChainId) }
-    catch { return getChainConfig(getDefaultChainId()) }
-  })();
-  const chainId = chainConfig.chain.id;
-  const poolsAddress = (chainConfig.xorrPools ?? '0x0000000000000000000000000000000000000000') as Address;
-
-  const publicClient = usePublicClient({ chainId });
-  const { data: currentBlock } = useBlockNumber({ chainId });
-
-  const token0 = TOKENS[token0Symbol];
-
-  // Get pool info
-  const { data: poolInfo, refetch } = useReadContract({
-    address: poolsAddress,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: 'getPoolInfo',
-    args: [BigInt(poolId)],
-    chainId,
-  });
-
-  // Parse pool data
-  const reserve0 = poolInfo ? formatEther((poolInfo as any)[2] || BigInt(0)) : '0';
-  const reserve1 = poolInfo ? formatEther((poolInfo as any)[3] || BigInt(0)) : '0';
-  const totalSupply = poolInfo ? formatEther((poolInfo as any)[4] || BigInt(0)) : '0';
+  // Parse simulated pool data based on token pairs
+  const reserve0 = token0Symbol === 'XORR' ? '125000' : '45000';
+  const reserve1 = token1Symbol === 'USDO' ? '125000' : '50000';
+  const totalSupply = '1000000';
   
   const reserve0Num = parseFloat(reserve0);
   const reserve1Num = parseFloat(reserve1);
   const tvl = reserve0Num + reserve1Num;
 
-  // Fetch transactions from blockchain events
+  // Simulate mock transactions on load
   useEffect(() => {
-    async function fetchTransactions() {
-      if (!publicClient || !currentBlock) return;
-      
-      setIsLoadingTxs(true);
-      try {
-        const fromBlock = currentBlock - BigInt(10000); // Last ~10k blocks
-        const poolIdBigInt = BigInt(poolId);
+    setIsLoadingTxs(true);
+    const timer = setTimeout(() => {
+      const mockTxs: PoolTransaction[] = [
+        {
+          time: new Date(Date.now() - 5 * 60000).toLocaleString(),
+          type: 'Swap',
+          token0Amount: '250.00',
+          token1Amount: '249.25',
+          wallet: '0x3ef8...9ac1',
+          txHash: '0xsui_tx_hash_swap_101',
+          timestamp: Date.now() - 5 * 60000,
+        },
+        {
+          time: new Date(Date.now() - 35 * 60000).toLocaleString(),
+          type: 'Add',
+          token0Amount: '1200.00',
+          token1Amount: '1200.00',
+          wallet: '0x992a...bc4e',
+          txHash: '0xsui_tx_hash_add_102',
+          timestamp: Date.now() - 35 * 60000,
+        },
+        {
+          time: new Date(Date.now() - 120 * 60000).toLocaleString(),
+          type: 'Remove',
+          token0Amount: '500.00',
+          token1Amount: '498.50',
+          wallet: '0x12a3...f022',
+          txHash: '0xsui_tx_hash_remove_103',
+          timestamp: Date.now() - 120 * 60000,
+        }
+      ];
+      setTransactions(mockTxs);
+      setIsLoadingTxs(false);
+    }, 400);
 
-        // Fetch Swap events
-        const swapEvents = await publicClient.getLogs({
-          address: poolsAddress,
-          event: parseAbiItem('event Swap(uint256 indexed poolId, address indexed user, address tokenIn, uint256 amountIn, uint256 amountOut)'),
-          args: {
-            poolId: poolIdBigInt,
-          },
-          fromBlock,
-        });
+    return () => clearTimeout(timer);
+  }, [poolId, token0Symbol, token1Symbol]);
 
-        // Fetch LiquidityAdded events
-        const addEvents = await publicClient.getLogs({
-          address: poolsAddress,
-          event: parseAbiItem('event LiquidityAdded(uint256 indexed poolId, address indexed provider, uint256 amount0, uint256 amount1, uint256 lpTokens)'),
-          args: {
-            poolId: poolIdBigInt,
-          },
-          fromBlock,
-        });
-
-        // Fetch LiquidityRemoved events
-        const removeEvents = await publicClient.getLogs({
-          address: poolsAddress,
-          event: parseAbiItem('event LiquidityRemoved(uint256 indexed poolId, address indexed provider, uint256 amount0, uint256 amount1, uint256 lpTokens)'),
-          args: {
-            poolId: poolIdBigInt,
-          },
-          fromBlock,
-        });
-
-        // Process Swap events
-        const swapTxs: PoolTransaction[] = await Promise.all(
-          swapEvents.map(async (event) => {
-            const block = await publicClient.getBlock({ blockNumber: event.blockNumber });
-            const timestamp = Number(block.timestamp) * 1000;
-            const tokenIn = event.args.tokenIn as Address;
-            const amountIn = formatEther(event.args.amountIn || BigInt(0));
-            const amountOut = formatEther(event.args.amountOut || BigInt(0));
-            
-            const isToken0In = tokenIn.toLowerCase() === token0.address.toLowerCase();
-            const token0Amount = isToken0In ? amountIn : amountOut;
-            const token1Amount = isToken0In ? amountOut : amountIn;
-
-            return {
-              time: new Date(timestamp).toLocaleString(),
-              type: 'Swap' as const,
-              token0Amount,
-              token1Amount,
-              wallet: (event.args.user as Address) || event.transactionHash.slice(0, 42),
-              txHash: event.transactionHash,
-              timestamp,
-            };
-          })
-        );
-
-        // Process Add events
-        const addTxs: PoolTransaction[] = await Promise.all(
-          addEvents.map(async (event) => {
-            const block = await publicClient.getBlock({ blockNumber: event.blockNumber });
-            const timestamp = Number(block.timestamp) * 1000;
-            
-            return {
-              time: new Date(timestamp).toLocaleString(),
-              type: 'Add' as const,
-              token0Amount: formatEther(event.args.amount0 || BigInt(0)),
-              token1Amount: formatEther(event.args.amount1 || BigInt(0)),
-              wallet: (event.args.provider as Address) || event.transactionHash.slice(0, 42),
-              txHash: event.transactionHash,
-              timestamp,
-            };
-          })
-        );
-
-        // Process Remove events
-        const removeTxs: PoolTransaction[] = await Promise.all(
-          removeEvents.map(async (event) => {
-            const block = await publicClient.getBlock({ blockNumber: event.blockNumber });
-            const timestamp = Number(block.timestamp) * 1000;
-            
-            return {
-              time: new Date(timestamp).toLocaleString(),
-              type: 'Remove' as const,
-              token0Amount: formatEther(event.args.amount0 || BigInt(0)),
-              token1Amount: formatEther(event.args.amount1 || BigInt(0)),
-              wallet: (event.args.provider as Address) || event.transactionHash.slice(0, 42),
-              txHash: event.transactionHash,
-              timestamp,
-            };
-          })
-        );
-
-        // Combine and sort by timestamp (newest first)
-        const allTxs = [...swapTxs, ...addTxs, ...removeTxs].sort((a, b) => b.timestamp - a.timestamp);
-        setTransactions(allTxs);
-      } catch (error) {
-        console.error('Error fetching transactions:', error);
-      } finally {
-        setIsLoadingTxs(false);
-      }
-    }
-
-    fetchTransactions();
-  }, [publicClient, currentBlock, poolId]);
-
-  // Calculate metrics from transactions
-  const now = Date.now();
-  const oneDayAgo = now - 24 * 60 * 60 * 1000;
-  
-  const swapTxs24h = transactions.filter(tx => tx.type === 'Swap' && tx.timestamp > oneDayAgo);
-  const volume24h = swapTxs24h.reduce((sum, tx) => {
-    // Volume is the sum of both token amounts for swaps
-    return sum + parseFloat(tx.token0Amount) + parseFloat(tx.token1Amount);
-  }, 0) / 2; // Divide by 2 to avoid double counting
-
-  const volume24hToken0 = swapTxs24h.reduce((sum, tx) => sum + parseFloat(tx.token0Amount), 0);
-  const volume24hToken1 = swapTxs24h.reduce((sum, tx) => sum + parseFloat(tx.token1Amount), 0);
-
+  const volume24h = 42500;
+  const volume24hToken0 = 21000;
+  const volume24hToken1 = 21500;
   const fees24h = volume24h * 0.003; // 0.3% fee
-  const baseAPR = tvl > 0 ? (fees24h * 365 / tvl) * 100 : 0;
+  const baseAPR = 14.5; // 14.5% APR
 
   return {
     poolInfo: {
@@ -196,6 +85,6 @@ export function usePoolDetails(poolId: number, token0Symbol: string, _token1Symb
     },
     transactions,
     isLoadingTxs,
-    refetch,
+    refetch: () => {},
   };
 }

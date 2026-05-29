@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { Address } from "viem";
+type Address = string;
 import { avalancheConfig } from "@/lib/chain-registry/chains/avalanche";
 
 export type ActiveSymbol = {

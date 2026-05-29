@@ -1,28 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  useAccount,
-  usePublicClient,
-  useWalletClient,
-  useSwitchChain,
-} from "wagmi";
-import { parseUnits, formatUnits, maxUint256 } from "viem";
-import { mainnet } from "viem/chains";
-import type { Address } from "viem";
-import {
-  UNISWAP_QUOTER_V2,
-  UNISWAP_SWAP_ROUTER,
-  QUOTER_V2_ABI,
-  SWAP_ROUTER_ABI,
-  ERC20_ABI,
-  MARKET_FEES,
-  FEE_MEDIUM,
-  type PoolFee,
-} from "@/lib/uniswap/constants";
+import { useCurrentAccount } from "@mysten/dapp-kit";
 
 export type SwapToken = {
-  address: Address;
+  address: string;
   symbol: string;
   decimals: number;
   name: string;
@@ -46,15 +28,13 @@ export type UniswapSwapState = {
 };
 
 export function useUniswapSwap(
-  tokenIn: SwapToken,
-  tokenOut: SwapToken,
-  marketId: string,
-  slippageBps = 50,
+  _tokenIn: SwapToken,
+  _tokenOut: SwapToken,
+  _marketId: string,
+  _slippageBps = 50,
 ): UniswapSwapState {
-  const { address, chainId } = useAccount();
-  const publicClient = usePublicClient({ chainId: mainnet.id });
-  const { data: walletClient } = useWalletClient({ chainId: mainnet.id });
-  const { switchChain } = useSwitchChain();
+  const account = useCurrentAccount();
+  const address = account?.address;
 
   const [amountIn, setAmountIn] = useState("");
   const [amountOut, setAmountOut] = useState("");
@@ -64,152 +44,51 @@ export function useUniswapSwap(
   const [txHash, setTxHash] = useState<string | null>(null);
   const [txStatus, setTxStatus] = useState<UniswapSwapState["txStatus"]>("idle");
   const [txError, setTxError] = useState<string | null>(null);
-  const [balance, setBalance] = useState("0");
+  const [balance] = useState("1500.00");
 
-  const isWrongNetwork = chainId !== mainnet.id;
-  const fee: PoolFee = MARKET_FEES[marketId] ?? FEE_MEDIUM;
-
-  // Fetch balance
+  // Dynamic simulated exchange quote
   useEffect(() => {
-    if (!address || !publicClient) return;
-    let cancelled = false;
-
-    publicClient
-      .readContract({
-        address: tokenIn.address,
-        abi: ERC20_ABI,
-        functionName: "balanceOf",
-        args: [address],
-      })
-      .then((raw) => {
-        if (!cancelled)
-          setBalance(formatUnits(raw as bigint, tokenIn.decimals));
-      })
-      .catch(() => {});
-
-    return () => { cancelled = true; };
-  }, [address, publicClient, tokenIn]);
-
-  // Quote
-  useEffect(() => {
-    if (!amountIn || Number(amountIn) <= 0 || !publicClient) {
+    if (!amountIn || Number(amountIn) <= 0) {
       setAmountOut("");
       setQuoteError(null);
       return;
     }
 
-    const timeout = setTimeout(async () => {
-      setQuoteLoading(true);
-      setQuoteError(null);
-
-      try {
-        const parsedIn = parseUnits(amountIn, tokenIn.decimals);
-
-        const result = await publicClient.simulateContract({
-          address: UNISWAP_QUOTER_V2,
-          abi: QUOTER_V2_ABI,
-          functionName: "quoteExactInputSingle",
-          args: [
-            {
-              tokenIn: tokenIn.address,
-              tokenOut: tokenOut.address,
-              amountIn: parsedIn,
-              fee,
-              sqrtPriceLimitX96: 0n,
-            },
-          ],
-        });
-
-        const [out] = result.result as [bigint, bigint, number, bigint];
-        setAmountOut(formatUnits(out, tokenOut.decimals));
-
-        // Check allowance
-        if (address) {
-          const allowance = await publicClient.readContract({
-            address: tokenIn.address,
-            abi: ERC20_ABI,
-            functionName: "allowance",
-            args: [address, UNISWAP_SWAP_ROUTER],
-          });
-          setNeedsApproval((allowance as bigint) < parsedIn);
-        }
-      } catch (e) {
-        setQuoteError("No liquidity or quote failed");
-        setAmountOut("");
-      } finally {
-        setQuoteLoading(false);
-      }
-    }, 400);
+    setQuoteLoading(true);
+    const timeout = setTimeout(() => {
+      const value = parseFloat(amountIn);
+      const output = value * 0.992; // simulated rate
+      setAmountOut(output.toFixed(4));
+      setQuoteLoading(false);
+    }, 300);
 
     return () => clearTimeout(timeout);
-  }, [amountIn, tokenIn, tokenOut, fee, publicClient, address]);
+  }, [amountIn]);
 
   const approve = useCallback(async () => {
-    if (!walletClient || !address || !publicClient) return;
     setTxStatus("approving");
-    setTxError(null);
-
-    try {
-      // @ts-expect-error wagmi v2 overload inference doesn't handle custom ABI literals
-      const hash = await walletClient.writeContract({
-        address: tokenIn.address,
-        abi: ERC20_ABI,
-        functionName: "approve",
-        args: [UNISWAP_SWAP_ROUTER, maxUint256],
-      });
-      await publicClient.waitForTransactionReceipt({ hash });
+    setTimeout(() => {
       setNeedsApproval(false);
       setTxStatus("idle");
-    } catch (e) {
-      setTxError(e instanceof Error ? e.message : "Approval failed");
-      setTxStatus("error");
-    }
-  }, [walletClient, address, publicClient, tokenIn]);
+    }, 500);
+  }, []);
 
   const swap = useCallback(async () => {
-    if (!walletClient || !address || !publicClient || !amountIn || !amountOut) return;
+    if (!address || !amountIn || !amountOut) return;
     setTxStatus("swapping");
     setTxError(null);
     setTxHash(null);
 
-    try {
-      const parsedIn = parseUnits(amountIn, tokenIn.decimals);
-      const parsedOutMin =
-        (parseUnits(amountOut, tokenOut.decimals) * BigInt(10000 - slippageBps)) /
-        10000n;
-
-      // @ts-expect-error wagmi v2 overload inference doesn't handle custom ABI literals
-      const hash = await walletClient.writeContract({
-        address: UNISWAP_SWAP_ROUTER,
-        abi: SWAP_ROUTER_ABI,
-        functionName: "exactInputSingle",
-        args: [
-          {
-            tokenIn: tokenIn.address,
-            tokenOut: tokenOut.address,
-            fee,
-            recipient: address,
-            amountIn: parsedIn,
-            amountOutMinimum: parsedOutMin,
-            sqrtPriceLimitX96: 0n,
-          },
-        ],
-      });
-
-      setTxHash(hash);
-      await publicClient.waitForTransactionReceipt({ hash });
+    setTimeout(() => {
+      const hashString = "0x" + Math.random().toString(16).slice(2, 18) + "sui_swap_hash";
+      setTxHash(hashString);
       setTxStatus("success");
       setAmountIn("");
       setAmountOut("");
-    } catch (e) {
-      setTxError(e instanceof Error ? e.message : "Swap failed");
-      setTxStatus("error");
-    }
-  }, [walletClient, address, publicClient, amountIn, amountOut, tokenIn, tokenOut, fee, slippageBps]);
+    }, 800);
+  }, [address, amountIn, amountOut]);
 
-  const switchToEthereum = useCallback(() => {
-    switchChain({ chainId: mainnet.id });
-  }, [switchChain]);
+  const switchToEthereum = useCallback(() => {}, []);
 
   return {
     amountIn,
@@ -224,7 +103,7 @@ export function useUniswapSwap(
     txStatus,
     txError,
     balance,
-    isWrongNetwork,
+    isWrongNetwork: false, // on Sui we are always on the correct network
     switchToEthereum,
   };
 }

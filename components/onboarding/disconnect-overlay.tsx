@@ -1,13 +1,13 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { ConnectButton, useCurrentAccount } from '@mysten/dapp-kit'
 import { WifiOff, ExternalLink } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useAccount } from 'wagmi'
 
 export function DisconnectOverlay() {
-  const { isConnected } = useAccount()
+  const account = useCurrentAccount()
+  const isConnected = !!account
   const [wasConnected, setWasConnected] = useState(false)
   const [showOverlay, setShowOverlay] = useState(false)
   const prevConnected = useRef<boolean | null>(null)
@@ -93,32 +93,12 @@ export function DisconnectOverlay() {
               </div>
 
               <div className="flex flex-col gap-2.5">
-                <ConnectButton.Custom>
-                  {({ openConnectModal, connectModalOpen }) => (
-                    <motion.button
-                      type="button"
-                      onClick={openConnectModal}
-                      disabled={connectModalOpen}
-                      className="w-full rounded-2xl py-3 text-sm font-semibold text-white disabled:opacity-60"
-                      style={{
-                        background:
-                          'linear-gradient(135deg, hsl(262 83% 65%) 0%, hsl(262 83% 55%) 100%)',
-                        boxShadow:
-                          '0 0 20px hsl(262 83% 71% / 0.35), 0 4px 12px hsl(262 83% 71% / 0.15)',
-                      }}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                    >
-                      Reconnect wallet
-                    </motion.button>
-                  )}
-                </ConnectButton.Custom>
+                <ConnectButton connectText="Reconnect wallet" />
 
                 <button
                   type="button"
                   onClick={() => setShowOverlay(false)}
-                  className="w-full rounded-2xl border border-white/8 bg-white/[0.025] py-3 text-sm text-white/45 transition-all hover:border-white/15 hover:text-white/65"
+                  className="w-full rounded-2xl border border-white/8 bg-white/[0.025] py-3 text-sm text-white/45 transition-all hover:border-white/15 hover:text-white/65 font-medium"
                 >
                   <span className="flex items-center justify-center gap-2">
                     <ExternalLink className="h-3.5 w-3.5" />

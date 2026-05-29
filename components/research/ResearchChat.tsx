@@ -23,7 +23,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import clsx from "clsx";
-import { useAccount } from "wagmi";
+import { useCurrentAccount } from "@mysten/dapp-kit";
 import { useRouter } from "next/navigation";
 import DecisionReceiptDrawer from "@/components/research/DecisionReceiptDrawer";
 import { useResearchStore, type ChatMessage, type PendingApproval } from "@/store/research";
@@ -465,7 +465,8 @@ function ApprovalBanner({
 }
 
 export default function ResearchChat() {
-  const { address } = useAccount();
+  const account = useCurrentAccount();
+  const address = account?.address;
   const [input, setInput] = useState("");
 
   const messages = useResearchStore((state) => state.messages);

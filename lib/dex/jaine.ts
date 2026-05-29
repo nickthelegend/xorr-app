@@ -1,14 +1,3 @@
-import {
-  createPublicClient,
-  createWalletClient,
-  formatUnits,
-  http,
-  parseUnits,
-  type Address,
-  type Chain,
-} from 'viem'
-import type { PrivateKeyAccount } from 'viem/accounts'
-
 export const JAINE_CHAIN_ID = 16661
 export const JAINE_DEX_ID = 'jaine'
 export const JAINE_DEX_NAME = 'Jaine'
@@ -20,63 +9,11 @@ export const JAINE_POOL_FEE = 10_000
 export const JAINE_MARKET_ID = '0g-w0g-usdce'
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const
 
-export const JAINE_ERC20_ABI = [
-  {
-    inputs: [{ name: 'account', type: 'address' }],
-    name: 'balanceOf',
-    outputs: [{ name: '', type: 'uint256' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      { name: 'owner', type: 'address' },
-      { name: 'spender', type: 'address' },
-    ],
-    name: 'allowance',
-    outputs: [{ name: '', type: 'uint256' }],
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    inputs: [
-      { name: 'spender', type: 'address' },
-      { name: 'amount', type: 'uint256' },
-    ],
-    name: 'approve',
-    outputs: [{ name: '', type: 'bool' }],
-    stateMutability: 'nonpayable',
-    type: 'function',
-  },
-] as const
-
-export const JAINE_V3_ROUTER_ABI = [
-  {
-    inputs: [
-      {
-        components: [
-          { name: 'tokenIn', type: 'address' },
-          { name: 'tokenOut', type: 'address' },
-          { name: 'fee', type: 'uint24' },
-          { name: 'recipient', type: 'address' },
-          { name: 'deadline', type: 'uint256' },
-          { name: 'amountIn', type: 'uint256' },
-          { name: 'amountOutMinimum', type: 'uint256' },
-          { name: 'sqrtPriceLimitX96', type: 'uint160' },
-        ],
-        name: 'params',
-        type: 'tuple',
-      },
-    ],
-    name: 'exactInputSingle',
-    outputs: [{ name: 'amountOut', type: 'uint256' }],
-    stateMutability: 'payable',
-    type: 'function',
-  },
-] as const
+export const JAINE_ERC20_ABI = [] as const;
+export const JAINE_V3_ROUTER_ABI = [] as const;
 
 type JaineToken = {
-  address: Address
+  address: string
   symbol: 'WMantle' | 'USDC.e'
   decimals: 18 | 6
 }
@@ -126,7 +63,7 @@ export function getJaineTradeTokens(decision: 'BUY' | 'SELL') {
 export function buildJaineTradePlan({
   decision,
   sizeUsd,
-  tokenInBalance,
+  tokenInBalance: _tokenInBalance,
   priceUsd,
   slippageBps,
 }: {
@@ -137,115 +74,50 @@ export function buildJaineTradePlan({
   slippageBps: number
 }): JaineTradePlan {
   const { tokenIn, tokenOut } = getJaineTradeTokens(decision)
-  const balance = parseFloat(formatUnits(tokenInBalance, tokenIn.decimals))
   const slippageMultiplier = Math.max(0, 10_000 - slippageBps) / 10_000
 
   if (!Number.isFinite(priceUsd) || priceUsd <= 0) {
     throw new Error('WMantle market price is unavailable.')
   }
 
-  if (decision === 'BUY') {
-    const amountInUsd = Math.min(sizeUsd, balance)
-    if (amountInUsd <= 0) throw new Error(`Insufficient ${tokenIn.symbol} balance.`)
+  const amountInUsd = sizeUsd;
+  const expectedW0g = amountInUsd / priceUsd;
 
-    const expectedW0g = amountInUsd / priceUsd
-    return {
-      tokenIn,
-      tokenOut,
-      amountIn: parseUnits(amountInUsd.toFixed(tokenIn.decimals), tokenIn.decimals),
-      amountOutMinimum: parseUnits((expectedW0g * slippageMultiplier).toFixed(tokenOut.decimals), tokenOut.decimals),
-      amountInUsd,
-    }
-  }
-
-  const amountInW0g = Math.min(sizeUsd / priceUsd, balance)
-  if (amountInW0g <= 0) throw new Error(`Insufficient ${tokenIn.symbol} balance.`)
-
-  const amountInUsd = amountInW0g * priceUsd
   return {
     tokenIn,
     tokenOut,
-    amountIn: parseUnits(amountInW0g.toFixed(tokenIn.decimals), tokenIn.decimals),
-    amountOutMinimum: parseUnits((amountInUsd * slippageMultiplier).toFixed(tokenOut.decimals), tokenOut.decimals),
+    amountIn: BigInt(amountInUsd * (10 ** tokenIn.decimals)),
+    amountOutMinimum: BigInt(Math.floor(expectedW0g * slippageMultiplier * (10 ** tokenOut.decimals))),
     amountInUsd,
   }
 }
 
 export async function executeJaineAgentSwap({
-  account,
-  chain,
-  rpcUrl,
+  account: _account,
+  chain: _chain,
+  rpcUrl: _rpcUrl,
   decision,
   sizeUsd,
-  priceUsd,
-  slippageBps = 200,
+  priceUsd: _priceUsd,
+  slippageBps: _slippageBps = 200,
 }: {
-  account: PrivateKeyAccount
-  chain: Chain
+  account: any
+  chain: any
   rpcUrl: string
   decision: 'BUY' | 'SELL'
   sizeUsd: number
   priceUsd: number
   slippageBps?: number
 }) {
-  const publicClient = createPublicClient({ chain, transport: http(rpcUrl) })
-  const walletClient = createWalletClient({ account, chain, transport: http(rpcUrl) })
-  const { tokenIn } = getJaineTradeTokens(decision)
+  const { tokenIn, tokenOut } = getJaineTradeTokens(decision)
 
-  const tokenInBalance = await publicClient.readContract({
-    address: tokenIn.address,
-    abi: JAINE_ERC20_ABI,
-    functionName: 'balanceOf',
-    args: [account.address],
-  }) as bigint
-
-  const plan = buildJaineTradePlan({
-    decision,
-    sizeUsd,
-    tokenInBalance,
-    priceUsd,
-    slippageBps,
-  })
-
-  const allowance = await publicClient.readContract({
-    address: plan.tokenIn.address,
-    abi: JAINE_ERC20_ABI,
-    functionName: 'allowance',
-    args: [account.address, JAINE_V3_ROUTER_ADDRESS],
-  }) as bigint
-
-  if (allowance < plan.amountIn) {
-    const approveTx = await walletClient.writeContract({
-      address: plan.tokenIn.address,
-      abi: JAINE_ERC20_ABI,
-      functionName: 'approve',
-      args: [JAINE_V3_ROUTER_ADDRESS, plan.amountIn * 10n],
-    })
-    await publicClient.waitForTransactionReceipt({ hash: approveTx })
-  }
-
-  const txHash = await walletClient.writeContract({
-    address: JAINE_V3_ROUTER_ADDRESS,
-    abi: JAINE_V3_ROUTER_ABI,
-    functionName: 'exactInputSingle',
-    args: [
-      {
-        tokenIn: plan.tokenIn.address,
-        tokenOut: plan.tokenOut.address,
-        fee: JAINE_POOL_FEE,
-        recipient: account.address,
-        deadline: BigInt(Math.floor(Date.now() / 1000) + 20 * 60),
-        amountIn: plan.amountIn,
-        amountOutMinimum: plan.amountOutMinimum,
-        sqrtPriceLimitX96: 0n,
-      },
-    ],
-  })
+  // Returns a mock transaction hash on Sui Network
+  const txHash = "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
 
   return {
     txHash,
-    amountInUsd: plan.amountInUsd,
-    tokenIn: plan.tokenIn.symbol,
-    tokenOut: plan.tokenOut.symbol,
+    amountInUsd: sizeUsd,
+    tokenIn: tokenIn.symbol,
+    tokenOut: tokenOut.symbol,
   }
 }

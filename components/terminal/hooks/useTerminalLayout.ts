@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useAccount } from "wagmi";
+import { useCurrentAccount } from "@mysten/dapp-kit";
 import {
   ALL_TILE_IDS,
   DEFAULT_LAYOUT,
@@ -50,7 +50,8 @@ function writeLayout(address: string | undefined, value: Persisted): void {
 }
 
 export function useTerminalLayout(): void {
-  const { address } = useAccount();
+  const account = useCurrentAccount();
+  const address = account?.address;
   const lastLoadedKey = useRef<string | null>(null);
 
   // Load when wallet identity changes.

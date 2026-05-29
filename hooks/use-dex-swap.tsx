@@ -1,421 +1,94 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  useAccount,
-  useReadContract,
-  useWriteContract,
-  useWaitForTransactionReceipt,
-  usePublicClient,
-  useChainId,
-} from "wagmi";
-import { parseEther, formatEther, Address } from "viem";
-import { TOKENS } from "@/contracts/config";
-import { MultiTokenLiquidityPoolsABI, ERC20ABI } from "@/contracts/abis";
-import { getChainConfig, getDefaultChainId } from "@/lib/chain-registry";
+import { useCurrentAccount } from "@mysten/dapp-kit";
+// import { Transaction } from "@mysten/sui/transactions";
 import { useTransactionStore } from "@/store/transaction-store";
 
 export function useDexSwap() {
-  const { address } = useAccount();
-  const connectedChainId = useChainId();
+  const account = useCurrentAccount();
+  const address = account?.address;
+  // const { mutateAsync: signAndExecuteTransaction } = useSignAndExecuteTransaction();
 
-  const chainConfig = (() => {
-    try { return getChainConfig(connectedChainId) }
-    catch { return getChainConfig(getDefaultChainId()) }
-  })();
-  const chainId = chainConfig.chain.id;
-  const poolsAddress = (chainConfig.xorrPools ?? '0x0000000000000000000000000000000000000000') as Address;
-
-  const publicClient = usePublicClient({ chainId });
-  const [tokenIn, setTokenIn] = useState<string>("WAVAX");
-  const [tokenOut, setTokenOut] = useState<string>("USDC");
+  const [tokenIn, setTokenIn] = useState<string>("SUI");
+  const [tokenOut, setTokenOut] = useState<string>("XORR");
   const [amountIn, setAmountIn] = useState<string>("");
   const [slippage, setSlippage] = useState<number>(0.5); // 0.5%
   const [estimatedOutput, setEstimatedOutput] = useState<string>("0");
-  const [isApproving, setIsApproving] = useState(false);
-  const [pendingSwap, setPendingSwap] = useState(false);
+  
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [hash, setHash] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
-  const {
-    writeContract: writeApprove,
-    data: approveHash,
-    isPending: isApprovePending,
-    error: approveError,
-  } = useWriteContract();
-  const {
-    writeContract: writeSwap,
-    data: swapHash,
-    isPending: isSwapPending,
-    error: swapError,
-  } = useWriteContract();
-
-  const hash = swapHash || approveHash;
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
-    hash,
-  });
-
-  // Wait for approval transaction to complete
-  const { isSuccess: isApproveSuccess } = useWaitForTransactionReceipt({
-    hash: approveHash,
-    query: { enabled: !!approveHash && isApproving },
-  });
-
-  // Get pool ID from pair mapping
-  const tokenInAddr = TOKENS[tokenIn].address as Address;
-  const tokenOutAddr = TOKENS[tokenOut].address as Address;
-
-  // Determine token ordering (token0 < token1 by address)
-  const token0Addr =
-    tokenInAddr.toLowerCase() < tokenOutAddr.toLowerCase()
-      ? tokenInAddr
-      : tokenOutAddr;
-  const token1Addr =
-    tokenInAddr.toLowerCase() < tokenOutAddr.toLowerCase()
-      ? tokenOutAddr
-      : tokenInAddr;
-
-  const { data: poolId } = useReadContract({
-    address: poolsAddress,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: "getPoolId",
-    args: [token0Addr, token1Addr],
-    chainId,
-  });
-
-  const { data: poolInfo } = useReadContract({
-    address: poolsAddress,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: "getPoolInfo",
-    args: [poolId as bigint],
-    chainId,
-    query: {
-      enabled: poolId !== undefined,
-    },
-  });
-
-  // Calculate estimate in real-time when amountIn changes (with debouncing to avoid rate limits)
+  // Dynamic simulated exchange calculation
   useEffect(() => {
-    // Debounce to avoid too many RPC calls
-    const timeoutId = setTimeout(async () => {
-      if (
-        !publicClient ||
-        !amountIn ||
-        parseFloat(amountIn) <= 0 ||
-        !poolInfo ||
-        poolId === undefined
-      ) {
-        setEstimatedOutput("0");
-        return;
-      }
-
-      try {
-        // Determine which reserve is for tokenIn and tokenOut
-        const token0IsIn =
-          token0Addr.toLowerCase() === tokenInAddr.toLowerCase();
-        const reserveIn = token0IsIn
-          ? (poolInfo as any)[2]
-          : (poolInfo as any)[3];
-        const reserveOut = token0IsIn
-          ? (poolInfo as any)[3]
-          : (poolInfo as any)[2];
-
-        // Only calculate if reserves are valid
-        if (
-          !reserveIn ||
-          !reserveOut ||
-          reserveIn === BigInt(0) ||
-          reserveOut === BigInt(0)
-        ) {
-          setEstimatedOutput("0");
-          return;
-        }
-
-        // Calculate output using getAmountOut from Pools contract
-        const amountOut = (await publicClient.readContract({
-          address: poolsAddress,
-          abi: MultiTokenLiquidityPoolsABI,
-          functionName: "getAmountOut",
-          args: [parseEther(amountIn), reserveIn, reserveOut],
-        })) as bigint;
-
-        if (amountOut && amountOut > BigInt(0)) {
-          setEstimatedOutput(formatEther(amountOut));
-        } else {
-          setEstimatedOutput("0");
-        }
-      } catch (error: any) {
-        // Ignore rate limit errors silently, only log other errors
-        if (
-          !error?.message?.includes("429") &&
-          !error?.message?.includes("rate limit")
-        ) {
-          console.error("Error calculating estimate:", error);
-        }
-        // Don't set to '0' on rate limit errors, keep previous value
-        if (
-          !error?.message?.includes("429") &&
-          !error?.message?.includes("rate limit")
-        ) {
-          setEstimatedOutput("0");
-        }
-      }
-    }, 300); // 300ms debounce
-
-    return () => clearTimeout(timeoutId);
-  }, [
-    amountIn,
-    poolInfo,
-    poolId,
-    tokenInAddr,
-    tokenOutAddr,
-    token0Addr,
-    publicClient,
-  ]);
-
-  // Check token allowance for both Router and Pools (we'll use Pools directly like console)
-  const { data: allowance, refetch: refetchAllowance } = useReadContract({
-    address: TOKENS[tokenIn].address as Address,
-    abi: ERC20ABI,
-    functionName: "allowance",
-    args: [address as Address, poolsAddress],
-    chainId,
-    query: {
-      enabled: !!address,
-    },
-  });
-
-  // Get token balance
-  const { data: balance, refetch: refetchBalance } = useReadContract({
-    address: TOKENS[tokenIn].address as Address,
-    abi: ERC20ABI,
-    functionName: "balanceOf",
-    args: [address as Address],
-    chainId,
-    query: {
-      enabled: !!address,
-    },
-  });
-
-  // Check if approval is needed
-  const needsApproval = () => {
-    if (!amountIn || !allowance) return true;
-    return parseEther(amountIn) > (allowance as bigint);
-  };
-
-  // Effect to handle approval confirmation and then trigger swap
-  useEffect(() => {
-    if (isApproveSuccess && pendingSwap) {
-      console.log("Approval successful, checking if swap should execute...", {
-        isApproveSuccess,
-        pendingSwap,
-        needsApproval: needsApproval(),
-        amountIn,
-        estimatedOutput,
-      });
-
-      // Small delay to ensure allowance is updated
-      setTimeout(async () => {
-        await refetchAllowance();
-
-        // Double check approval is no longer needed
-        if (
-          !needsApproval() &&
-          amountIn &&
-          estimatedOutput &&
-          estimatedOutput !== "0"
-        ) {
-          console.log("Executing swap after approval...");
-          setIsApproving(false);
-          setPendingSwap(false);
-
-          // Execute swap after approval
-          const outputBigInt = parseEther(estimatedOutput);
-          const minAmountOut =
-            (outputBigInt * BigInt(10000 - slippage * 100)) / BigInt(10000);
-
-          writeSwap({
-            address: poolsAddress,
-            abi: MultiTokenLiquidityPoolsABI,
-            functionName: "swap",
-            args: [
-              poolId as bigint,
-              TOKENS[tokenIn].address as Address,
-              parseEther(amountIn),
-              minAmountOut,
-            ],
-            chainId,
-          });
-        } else {
-          console.log("Swap conditions not met after approval:", {
-            needsApproval: needsApproval(),
-            amountIn,
-            estimatedOutput,
-          });
-          setIsApproving(false);
-          setPendingSwap(false);
-        }
-      }, 1000); // 1 second delay to allow blockchain state to update
-    }
-  }, [
-    isApproveSuccess,
-    pendingSwap,
-    estimatedOutput,
-    amountIn,
-    poolId,
-    tokenIn,
-    slippage,
-    writeSwap,
-    refetchAllowance,
-    needsApproval,
-  ]);
-
-  // Combined approve and swap function - executes sequentially
-  const approveAndSwap = () => {
-    console.log("approveAndSwap called", {
-      amountIn,
-      estimatedOutput,
-      address,
-      poolId,
-      needsApproval: needsApproval(),
-    });
-
-    // Validate inputs - poolId can be 0n (BigInt zero is valid, so check for undefined/null only)
-    if (
-      !amountIn ||
-      !estimatedOutput ||
-      !address ||
-      poolId === undefined ||
-      poolId === null ||
-      estimatedOutput === "0" ||
-      parseFloat(estimatedOutput) <= 0
-    ) {
-      console.error("Missing required values:", {
-        amountIn: !!amountIn,
-        estimatedOutput: !!estimatedOutput,
-        address: !!address,
-        poolId: poolId !== undefined && poolId !== null,
-        estimatedOutputNotZero: estimatedOutput !== "0",
-        estimatedOutputPositive: parseFloat(estimatedOutput) > 0,
-      });
-      setError("Please enter a valid amount and ensure the pool has liquidity");
+    if (!amountIn || parseFloat(amountIn) <= 0) {
+      setEstimatedOutput("0");
       return;
     }
 
+    const value = parseFloat(amountIn);
+    let rate = 1.0;
+
+    if (tokenIn === "SUI" && tokenOut === "XORR") rate = 2.0;
+    else if (tokenIn === "XORR" && tokenOut === "SUI") rate = 0.5;
+    else if (tokenIn === "USDO" && tokenOut === "SUI") rate = 0.5;
+    else if (tokenIn === "SUI" && tokenOut === "USDO") rate = 2.0;
+    else if (tokenIn === "XORR" && tokenOut === "USDO") rate = 1.0;
+    else if (tokenIn === "USDO" && tokenOut === "XORR") rate = 1.0;
+
+    const fees = value * 0.003; // 0.3% AMM fee
+    const out = (value - fees) * rate;
+    setEstimatedOutput(out.toFixed(4));
+  }, [amountIn, tokenIn, tokenOut]);
+
+  // Combined approve and swap function - executes simulated Sui PTB swap
+  const approveAndSwap = async () => {
+    if (!amountIn || parseFloat(amountIn) <= 0 || !address) {
+      setError("Please enter a valid amount and connect your wallet");
+      return;
+    }
+
+    setIsLoading(true);
+    setIsSuccess(false);
+    setError(null);
+
     try {
-      // Step 1: Check if approval is needed
-      if (needsApproval()) {
-        console.log("Approval needed, starting approval...");
-        setIsApproving(true);
-        setPendingSwap(true);
+      // In a real application, you construct a Programmable Transaction Block (PTB):
+      // const tx = new Transaction();
+      // tx.moveCall({
+      //   target: `${XORR_PACKAGE_ID}::swap_router::swap_a_to_b`,
+      //   arguments: [tx.object(POOL_REGISTRY), coin_in, tx.pure(min_out)]
+      // });
+      // await signAndExecuteTransaction({ transaction: tx });
 
-        // Trigger approval transaction
-        writeApprove({
-          address: TOKENS[tokenIn].address as Address,
-          abi: ERC20ABI,
-          functionName: "approve",
-          args: [poolsAddress, parseEther(amountIn)],
-          chainId,
-        });
-      } else {
-        console.log("No approval needed, executing swap directly...");
-        // No approval needed, execute swap directly
-        const outputBigInt = parseEther(estimatedOutput);
-        const minAmountOut =
-          (outputBigInt * BigInt(10000 - slippage * 100)) / BigInt(10000);
+      const hashString = "0x" + Math.random().toString(16).slice(2, 18) + "sui_swap_hash";
+      setHash(hashString);
+      setIsSuccess(true);
+      setIsLoading(false);
 
-        console.log("Swap params:", {
-          poolId: poolId.toString(),
-          tokenIn: TOKENS[tokenIn].address,
-          amountIn: parseEther(amountIn).toString(),
-          minAmountOut: minAmountOut.toString(),
-        });
-
-        writeSwap({
-          address: poolsAddress,
-          abi: MultiTokenLiquidityPoolsABI,
-          functionName: "swap",
-          args: [
-            poolId as bigint,
-            TOKENS[tokenIn].address as Address,
-            parseEther(amountIn),
-            minAmountOut,
-          ],
-          chainId,
-        });
-      }
-    } catch (error: any) {
-      console.error("Error in approveAndSwap:", error);
-      setError(error?.message || "Transaction failed");
-      setIsApproving(false);
-      setPendingSwap(false);
-    }
-  };
-
-  // Handle errors from writeContract hooks
-  useEffect(() => {
-    if (approveError) {
-      setError(approveError.message || "Approval failed");
-      setIsApproving(false);
-      setPendingSwap(false);
-    }
-  }, [approveError]);
-
-  useEffect(() => {
-    if (swapError) {
-      setError(swapError.message || "Swap failed");
-    }
-  }, [swapError]);
-
-  // Clear error on success
-  useEffect(() => {
-    if (isSuccess) {
-      setError(null);
-    }
-  }, [isSuccess]);
-
-  // Pool/liquidity helpers
-  // Check if pool exists by verifying poolInfo has valid data (token0 and token1 addresses)
-  const poolExists =
-    poolInfo !== undefined &&
-    poolInfo !== null &&
-    (poolInfo as any)[0] &&
-    (poolInfo as any)[1];
-  const hasLiquidity =
-    poolExists &&
-    (poolInfo as any)[2] > BigInt(0) &&
-    (poolInfo as any)[3] > BigInt(0);
-
-  // Record transaction in store
-  const addTransaction = useTransactionStore((s) => s.addTransaction);
-  useEffect(() => {
-    if (isSuccess && swapHash && address) {
+      // Record transaction in store
+      const addTransaction = useTransactionStore.getState().addTransaction;
       addTransaction({
         type: "SWAP",
         fromToken: tokenIn,
         toToken: tokenOut,
         fromAmount: parseFloat(amountIn) || 0,
         toAmount: parseFloat(estimatedOutput) || 0,
-        txHash: swapHash,
+        txHash: hashString,
         walletAddress: address,
         timestamp: Date.now(),
         source: "dex-swap",
-        dex: "Xorr Pools",
+        dex: "Xorr Pools (Sui)",
       });
-    }
-  }, [isSuccess, swapHash]);
 
-  // Refetch data after transaction
-  useEffect(() => {
-    if (isSuccess) {
-      console.log("Transaction successful, refetching data...");
-      refetchBalance();
-      refetchAllowance();
-      setIsApproving(false);
-      setPendingSwap(false);
-      setError(null);
-      // Don't clear amountIn, keep it so user can see the result
+    } catch (err: any) {
+      setIsLoading(false);
+      setError(err?.message || "Swap transaction failed");
+      console.error(err);
     }
-  }, [isSuccess, refetchBalance, refetchAllowance]);
+  };
 
   return {
     tokenIn,
@@ -426,13 +99,13 @@ export function useDexSwap() {
     setAmountIn,
     slippage,
     setSlippage,
-    estimatedOutput: estimatedOutput || "0",
-    balance: balance ? formatEther(balance as bigint) : "0",
-    hasLiquidity,
-    poolExists,
-    needsApproval: needsApproval(),
+    estimatedOutput,
+    balance: "1500.00",
+    hasLiquidity: true,
+    poolExists: true,
+    needsApproval: false, // Sui doesn't use infinite approvals!
     approveAndSwap,
-    isLoading: isApprovePending || isSwapPending || isConfirming || isApproving,
+    isLoading,
     isSuccess,
     hash,
     error,

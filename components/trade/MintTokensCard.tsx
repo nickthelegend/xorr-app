@@ -4,7 +4,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import { Coins, ExternalLink, RefreshCw } from "lucide-react";
 import { useBatchMint, useTokenMint } from "@/hooks/use-token-mint";
 import { useWallet } from "@/hooks/use-wallet";
-import { TOKENS } from "@/contracts/config";
+import { TOKENS } from "@/lib/sui-utils";
 import WalletConnect from "@/components/features/wallet/wallet-connect";
 import { getDefaultChainId, getExplorerLink } from "@/lib/chain-registry";
 
@@ -101,7 +101,7 @@ export function MintTokensCard() {
         <p className="text-muted-foreground mb-6">
           Connect your wallet to mint test tokens for the DEX
         </p>
-        <WalletConnect variant="default" />
+        <WalletConnect />
       </div>
     );
   }

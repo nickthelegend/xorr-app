@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useStore } from "@/store/agent-builder";
-import { useAccount } from "wagmi";
+import { useCurrentAccount } from "@mysten/dapp-kit";
 import {
   Bot,
   Send,
@@ -269,7 +269,8 @@ async function* parseSSE(body: ReadableStream<Uint8Array>) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function AgentSidebar() {
-  const { address } = useAccount();
+  const account = useCurrentAccount();
+  const address = account?.address;
   const {
     nodes,
     edges,

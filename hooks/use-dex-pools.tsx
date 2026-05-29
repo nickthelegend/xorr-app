@@ -1,11 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useReadContract, usePublicClient, useChainId } from 'wagmi';
-import { formatEther, Address } from 'viem';
-import { TOKENS } from '@/contracts/config';
-import { MultiTokenLiquidityPoolsABI } from '@/contracts/abis';
-import { getChainConfig, getDefaultChainId } from '@/lib/chain-registry';
 
 export interface DexPool {
   id: string;
@@ -29,122 +24,63 @@ export interface DexPool {
   apr: number;
 }
 
-// Define all known pool pairs from deployment
-const POOL_PAIRS = [
-  { token0: 'USDC',  token1: 'USDTe' },
-  { token0: 'WETHe', token1: 'USDC'  },
-  { token0: 'WBTCe', token1: 'WETHe' },
-  { token0: 'DAIe',  token1: 'USDC'  },
-  { token0: 'LINKe', token1: 'WETHe' },
-  { token0: 'JOE',   token1: 'WETHe' },
-  { token0: 'AAVEe', token1: 'WETHe' },
-  { token0: 'PNG',   token1: 'DAIe'  },
-  { token0: 'WBTCe', token1: 'USDC'  },
-  { token0: 'WAVAX', token1: 'USDC'  },
+const MOCK_POOLS: DexPool[] = [
+  {
+    id: 'pool-0',
+    poolId: 0,
+    token0: { symbol: 'XORR', name: 'Xorr Token', address: '0x...::xorr::XORR' },
+    token1: { symbol: 'USDO', name: 'Xorr USD Stable', address: '0x...::usdo::USDO' },
+    reserve0: '125000',
+    reserve1: '125000',
+    totalSupply: '1000000',
+    tvl: 250000,
+    volume24h: 42500,
+    volume7d: 297500,
+    apr: 14.5,
+  },
+  {
+    id: 'pool-1',
+    poolId: 1,
+    token0: { symbol: 'SUI', name: 'Sui', address: '0x2::sui::SUI' },
+    token1: { symbol: 'USDO', name: 'Xorr USD Stable', address: '0x...::usdo::USDO' },
+    reserve0: '85000',
+    reserve1: '170000',
+    totalSupply: '1500000',
+    tvl: 340000,
+    volume24h: 89000,
+    volume7d: 623000,
+    apr: 24.8,
+  },
+  {
+    id: 'pool-2',
+    poolId: 2,
+    token0: { symbol: 'SUI', name: 'Sui', address: '0x2::sui::SUI' },
+    token1: { symbol: 'XORR', name: 'Xorr Token', address: '0x...::xorr::XORR' },
+    reserve0: '45000',
+    reserve1: '90000',
+    totalSupply: '500000',
+    tvl: 180000,
+    volume24h: 31000,
+    volume7d: 217000,
+    apr: 18.2,
+  }
 ];
 
 export function useDexPools() {
   const [pools, setPools] = useState<DexPool[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const connectedChainId = useChainId();
-
-  const chainConfig = (() => {
-    try { return getChainConfig(connectedChainId) }
-    catch { return getChainConfig(getDefaultChainId()) }
-  })();
-  const chainId = chainConfig.chain.id;
-  const poolsAddress = (chainConfig.xorrPools ?? '0x0000000000000000000000000000000000000000') as Address;
-
-  const publicClient = usePublicClient({ chainId });
-
-  // Get pool count
-  const { data: poolCount } = useReadContract({
-    address: poolsAddress,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: 'poolCount',
-    chainId,
-  });
 
   useEffect(() => {
-    async function fetchPools() {
-      if (!publicClient) return;
-      
-      setIsLoading(true);
-      const poolsData: DexPool[] = [];
-
-      try {
-        for (let i = 0; i < POOL_PAIRS.length; i++) {
-          const pair = POOL_PAIRS[i];
-          const token0 = TOKENS[pair.token0];
-          const token1 = TOKENS[pair.token1];
-
-          try {
-            // Get pool info directly
-            const poolInfo = await publicClient.readContract({
-              address: poolsAddress,
-              abi: MultiTokenLiquidityPoolsABI,
-              functionName: 'getPoolInfo',
-              args: [BigInt(i)],
-            });
-
-            if (poolInfo) {
-              const reserve0 = formatEther((poolInfo as any)[2] || BigInt(0));
-              const reserve1 = formatEther((poolInfo as any)[3] || BigInt(0));
-              const totalSupply = formatEther((poolInfo as any)[4] || BigInt(0));
-              
-              const reserve0Num = parseFloat(reserve0);
-              const reserve1Num = parseFloat(reserve1);
-              const tvl = reserve0Num + reserve1Num;
-
-              // Only add pools with liquidity
-              if (tvl > 0.01) {
-                // Mock volume and APR (would need event tracking for real data)
-                const volume24h = tvl * (0.05 + Math.random() * 0.15); // 5-20% of TVL
-                const volume7d = volume24h * 7;
-                const apr = tvl > 0 ? 10 + Math.random() * 30 : 0; // 10-40% APR
-
-                poolsData.push({
-                  id: `pool-${i}`,
-                  poolId: i,
-                  token0: {
-                    symbol: token0.symbol,
-                    name: token0.name,
-                    address: token0.address,
-                  },
-                  token1: {
-                    symbol: token1.symbol,
-                    name: token1.name,
-                    address: token1.address,
-                  },
-                  reserve0,
-                  reserve1,
-                  totalSupply,
-                  tvl,
-                  volume24h,
-                  volume7d,
-                  apr,
-                });
-              }
-            }
-          } catch (error) {
-            console.error(`Error fetching pool ${i}:`, error);
-          }
-        }
-
-        setPools(poolsData);
-      } catch (error) {
-        console.error('Error fetching pools:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchPools();
-  }, [publicClient]);
+    const timer = setTimeout(() => {
+      setPools(MOCK_POOLS);
+      setIsLoading(false);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   return {
     pools,
-    poolCount: poolCount ? Number(poolCount) : 0,
+    poolCount: MOCK_POOLS.length,
     isLoading,
   };
 }

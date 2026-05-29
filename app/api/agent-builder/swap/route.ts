@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
 
     const deadline = Math.floor(Date.now() / 1000) + 60 * 20;
     const slippageBps = BigInt(Math.floor((1 - slippage / 100) * 10000));
-    const nativeSymbol = chainConfig.chain.nativeCurrency.symbol;
+    const nativeSymbol = chainConfig.chain.nativeCurrency?.symbol ?? "SUI";
 
     const outToken = chainConfig.tokens[tokenOut];
     if (!outToken) {

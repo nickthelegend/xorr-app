@@ -11,7 +11,7 @@ import { JAINE_DEX_ID, JAINE_DEX_NAME } from "@/lib/dex/jaine";
 
 // Resolved once at module load from the chain registry
 const _config = getChainConfig(getDefaultChainId());
-const _nativeSymbol = _config.chain.nativeCurrency.symbol;
+const _nativeSymbol = _config.chain.nativeCurrency?.symbol ?? "SUI";
 const _v1Routers = _config.dexRouters.filter((r) => r.type === "uniswapV2");
 const _jaineRouter = _config.dexRouters.find((r) => r.id === JAINE_DEX_ID);
 const _dexNames = [

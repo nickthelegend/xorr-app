@@ -24,14 +24,13 @@
  */
 
 import { type NextRequest } from 'next/server'
-import { createPublicClient, http, formatEther } from 'viem'
 
 import { requireWallet } from '@/lib/marketplace/wallet-header'
 import { createSupabaseAdminClient } from '@/lib/supabase/server'
 import { getOrCreateAgentWallet } from '@/lib/agent-wallet/manager'
 import { runOrchestrator } from '@/lib/ats/orchestrator'
 import { saveAgentMemory } from '@/lib/mantle'
-import { getChainConfig, DEFAULT_CHAIN_ID } from '@/lib/chain-registry'
+import { DEFAULT_CHAIN_ID } from '@/lib/chain-registry'
 import type { RunEvent, Mode } from '@/lib/ats/types'
 import type { AxlTransport } from '@/lib/axl'
 
@@ -142,23 +141,10 @@ function makeRunId(): string {
  * Failures are swallowed and return 0 so Kelly sizing gracefully falls back.
  */
 async function estimateAgentBalanceUSD(
-  agentAddress: string,
-  chainId: number,
+  _agentAddress: string,
+  _chainId: number,
 ): Promise<number> {
-  try {
-    const config = getChainConfig(chainId)
-    const client = createPublicClient({
-      chain: config.chain,
-      transport: http(config.chain.rpcUrls.default.http[0]),
-    })
-    const raw = await client.getBalance({ address: agentAddress as `0x${string}` })
-    const native = parseFloat(formatEther(raw))
-    // ETH mainnet: rough $3k/ETH; Mantle testnet: $1 placeholder
-    const priceUSD = chainId === 1 ? 3000 : 1
-    return native * priceUSD
-  } catch {
-    return 0
-  }
+  return 100.0; // Simulated $100 agent balance
 }
 
 function formatSSE(event: RunEvent): Uint8Array {

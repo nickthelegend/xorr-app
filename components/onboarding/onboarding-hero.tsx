@@ -1,6 +1,7 @@
 'use client'
 
-import { ConnectButton } from '@rainbow-me/rainbowkit'
+import { ConnectModal } from '@mysten/dapp-kit'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { ExternalLink, Shield } from 'lucide-react'
 import Image from 'next/image'
@@ -97,6 +98,8 @@ export function OnboardingHero() {
 }
 
 function WalletConnectPanel() {
+  const [isOpen, setIsOpen] = useState(false)
+
   return (
     <div
       className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-8"
@@ -109,8 +112,8 @@ function WalletConnectPanel() {
         `,
       }}
     >
+      <ConnectModal trigger={<button className="hidden">Connect</button>} open={isOpen} onOpenChange={setIsOpen} />
       <div className="relative space-y-8">
-
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold text-white tracking-tight">
             Connect Wallet
@@ -120,45 +123,39 @@ function WalletConnectPanel() {
           </p>
         </div>
 
-        {/* RainbowKit connect button */}
+        {/* Sui connect button */}
         <div className="flex flex-col gap-4">
-          <ConnectButton.Custom>
-            {({ openConnectModal, connectModalOpen }) => (
-              <motion.button
-                type="button"
-                onClick={openConnectModal}
-                disabled={connectModalOpen}
-                className="group relative w-full overflow-hidden rounded-2xl h-14 text-[15px] font-semibold text-white disabled:opacity-70 shadow-lg transition-all duration-300"
-                style={{
-                  background: 'linear-gradient(135deg, #6366F1 0%, #A855F7 100%)',
-                  boxShadow: '0 4px 15px rgba(168, 85, 247, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
-                }}
-                whileHover={{
-                  scale: 1.01,
-                  boxShadow: '0 0 25px 5px rgba(168, 85, 247, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
-                  filter: 'brightness(1.05)'
-                }}
-                whileTap={{ scale: 0.99 }}
-              >
+          <motion.button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="group relative w-full overflow-hidden rounded-2xl h-14 text-[15px] font-semibold text-white shadow-lg transition-all duration-300"
+            style={{
+              background: 'linear-gradient(135deg, #6366F1 0%, #A855F7 100%)',
+              boxShadow: '0 4px 15px rgba(168, 85, 247, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+            }}
+            whileHover={{
+              scale: 1.01,
+              boxShadow: '0 0 25px 5px rgba(168, 85, 247, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+              filter: 'brightness(1.05)'
+            }}
+            whileTap={{ scale: 0.99 }}
+          >
+            <span className="relative z-10 flex items-center justify-center gap-3 font-medium">
+              <WalletIcon />
+              Connect Wallet
+            </span>
 
-                <span className="relative z-10 flex items-center justify-center gap-3">
-                  <WalletIcon />
-                  Connect Wallet
-                </span>
-
-                {/* Subtle shimmer */}
-                <motion.div
-                  className="absolute inset-0 -translate-x-full skew-x-12 bg-white/10"
-                  animate={{ translateX: ['-100%', '200%'] }}
-                  transition={{ duration: 3, repeat: Infinity, repeatDelay: 4, ease: 'linear' }}
-                />
-              </motion.button>
-            )}
-          </ConnectButton.Custom>
+            {/* Subtle shimmer */}
+            <motion.div
+              className="absolute inset-0 -translate-x-full skew-x-12 bg-white/10"
+              animate={{ translateX: ['-100%', '200%'] }}
+              transition={{ duration: 3, repeat: Infinity, repeatDelay: 4, ease: 'linear' }}
+            />
+          </motion.button>
 
           <Link
             href="/explore"
-            className="flex items-center justify-center gap-2 rounded-2xl border border-white/5 bg-white/[0.02] h-12 text-sm text-white/40 transition-all duration-200 hover:bg-white/[0.05] hover:text-white/60"
+            className="flex items-center justify-center gap-2 rounded-2xl border border-white/5 bg-white/[0.02] h-12 text-sm text-white/40 transition-all duration-200 hover:bg-white/[0.05] hover:text-white/60 font-medium"
           >
             <ExternalLink className="h-4 w-4" />
             Explore without connecting
@@ -174,9 +171,9 @@ function WalletConnectPanel() {
 
         {/* Wallet icons */}
         <div className="flex items-center justify-center gap-3">
-          <WalletBadge name="MetaMask" image="/meta-mask-logo.png" />
-          <WalletBadge name="WalletConnect" image="/walletconnect-seeklogo.png" />
-          <WalletBadge name="Coinbase" image="https://static-assets.coinbase.com/ui-infra/illustration/v1/pictogram/svg/light/coinbaseLogoNavigation-4.svg" />
+          <WalletBadge name="Sui Wallet" emoji="💧" />
+          <WalletBadge name="Suiet" emoji="🎨" />
+          <WalletBadge name="OKX Wallet" emoji="🌐" />
         </div>
       </div>
     </div>

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { useAccount } from "wagmi";
+import { useCurrentAccount } from "@mysten/dapp-kit";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -55,7 +55,8 @@ interface UserSettings {
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function AgentSettingsCard() {
-  const { address: userAddress } = useAccount();
+  const account = useCurrentAccount();
+  const userAddress = account?.address;
 
   const [settings, setSettings] = useState<UserSettings>({
     model: "anthropic/claude-sonnet-4-5",

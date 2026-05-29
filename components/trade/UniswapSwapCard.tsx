@@ -2,8 +2,7 @@
 
 import { ArrowDownUp, ExternalLink, Loader2, AlertCircle } from "lucide-react";
 import { useState } from "react";
-import { useAccount } from "wagmi";
-import { useConnectModal } from "@rainbow-me/rainbowkit";
+import { useCurrentAccount, ConnectModal } from "@mysten/dapp-kit";
 import { useUniswapSwap, type SwapToken } from "@/hooks/use-uniswap-swap";
 
 type Props = {
@@ -19,8 +18,9 @@ export function UniswapSwapCard({ tokenIn, tokenOut, marketId }: Props) {
   const actualIn = flipped ? tokenOut : tokenIn;
   const actualOut = flipped ? tokenIn : tokenOut;
 
-  const { isConnected } = useAccount();
-  const { openConnectModal } = useConnectModal();
+  const account = useCurrentAccount();
+  const isConnected = !!account;
+  const [isConnectOpen, setIsConnectOpen] = useState(false);
 
   const {
     amountIn,
@@ -62,7 +62,7 @@ export function UniswapSwapCard({ tokenIn, tokenOut, marketId }: Props) {
   }
 
   function handleAction() {
-    if (!isConnected) { openConnectModal?.(); return; }
+    if (!isConnected) { setIsConnectOpen(true); return; }
     if (isWrongNetwork) { switchToEthereum(); return; }
     if (needsApproval) { approve(); return; }
     swap();
@@ -198,6 +198,7 @@ export function UniswapSwapCard({ tokenIn, tokenOut, marketId }: Props) {
           <span className="truncate">{txError}</span>
         </div>
       )}
+      <ConnectModal trigger={<button className="hidden">Connect</button>} open={isConnectOpen} onOpenChange={setIsConnectOpen} />
     </div>
   );
 }

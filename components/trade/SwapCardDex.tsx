@@ -5,7 +5,7 @@ import { ArrowUpDown, ChevronDown, Settings, Check, Wallet, Search, ExternalLink
 import { cn } from "@/lib/utils";
 import { useDexAggregator } from "@/hooks/use-dex-aggregator";
 import { useWallet } from "@/hooks/use-wallet";
-import { TOKEN_LIST, TOKEN_ADDRESSES } from "@/contracts/config";
+import { TOKEN_LIST, TOKEN_ADDRESSES } from "@/lib/sui-utils";
 import { useTokenBalances } from "@/hooks/use-token-balances";
 import WalletConnect from "@/components/features/wallet/wallet-connect";
 import {
@@ -187,9 +187,9 @@ export function SwapCardDex({ onTokensChange }: SwapCardDexProps) {
       <div className="swap-card w-full max-w-md p-8 text-center">
         <h3 className="text-xl font-semibold mb-4">Connect Your Wallet</h3>
         <p className="text-muted-foreground mb-6">
-          Connect your wallet to swap tokens on Mantle
+          Connect your wallet to swap tokens on Sui
         </p>
-        <WalletConnect variant="default" />
+        <WalletConnect />
       </div>
     );
   }
@@ -199,7 +199,7 @@ export function SwapCardDex({ onTokensChange }: SwapCardDexProps) {
       <div className="swap-card w-full max-w-md p-8 text-center">
         <h3 className="text-xl font-semibold mb-4 text-destructive">Wrong Network</h3>
         <p className="text-muted-foreground mb-6">
-          Please switch to the configured Mantle network to use this DEX
+          Please switch to the configured Sui network to use this DEX
         </p>
         <button
           onClick={() => switchChain({ chainId: DEFAULT_CHAIN_ID })}

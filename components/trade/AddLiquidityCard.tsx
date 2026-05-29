@@ -4,9 +4,8 @@ import { useState } from "react";
 import { Plus, Settings, ExternalLink, Info } from "lucide-react";
 import { useLiquidity } from "@/hooks/use-liquidity";
 import { useWallet } from "@/hooks/use-wallet";
-import { TOKENS } from "@/contracts/config";
+import { TOKENS } from "@/lib/sui-utils";
 import WalletConnect from "@/components/features/wallet/wallet-connect";
-import { getExplorerLink, getDefaultChainId } from '@/lib/chain-registry';
 import {
   Select,
   SelectContent,
@@ -20,7 +19,7 @@ interface AddLiquidityCardProps {
 }
 
 export function AddLiquidityCard({ onTokensChange }: AddLiquidityCardProps) {
-  const { isConnected, chain } = useWallet();
+  const { isConnected } = useWallet();
   const [token0Symbol, setToken0Symbol] = useState<string>('XORR');
   const [token1Symbol, setToken1Symbol] = useState<string>('USDO');
 
@@ -72,7 +71,7 @@ export function AddLiquidityCard({ onTokensChange }: AddLiquidityCardProps) {
     parseFloat(balance0) >= parseFloat(amount0) &&
     parseFloat(balance1) >= parseFloat(amount1);
 
-  const isWrongNetwork = isConnected && chain?.id !== getDefaultChainId();
+  const isWrongNetwork = false;
 
   if (!isConnected) {
     return (
@@ -81,7 +80,7 @@ export function AddLiquidityCard({ onTokensChange }: AddLiquidityCardProps) {
         <p className="text-muted-foreground mb-6">
           Connect your wallet to provide liquidity
         </p>
-        <WalletConnect variant="default" />
+        <WalletConnect />
       </div>
     );
   }
@@ -286,7 +285,7 @@ export function AddLiquidityCard({ onTokensChange }: AddLiquidityCardProps) {
             <div className="flex items-center justify-between">
               <span className="text-sm text-success font-medium">✅ Liquidity Added!</span>
               <a
-                href={getExplorerLink(chain?.id ?? getDefaultChainId(), 'tx', hash)}
+                href={`https://suiscan.xyz/mainnet/tx/${hash}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-xs text-primary hover:underline flex items-center gap-1"

@@ -1,12 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity, Droplets, ExternalLink, Layers, Plus } from "lucide-react";
-import { useReadContract } from "wagmi";
-import { Address, formatUnits } from "viem";
-import { MultiTokenLiquidityPoolsABI } from "@/contracts/abis";
-import { CONTRACT_ADDRESSES, TOKENS } from "@/contracts/config";
-import { getDefaultChainId, getExplorerLink } from "@/lib/chain-registry";
+import { usePoolDetails } from "@/hooks/use-pool-details";
 import { DEFAULT_DEX_MARKET_ID } from "@/lib/dex/markets";
 import { cn } from "@/lib/utils";
 import type { DexMarket } from "@/lib/dex/types";
@@ -20,7 +16,6 @@ interface PoolComparisonPanelProps {
   token1Symbol?: string;
 }
 
-const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 const REFRESH_MS = 30_000;
 
 function formatUsd(value: number) {
@@ -44,47 +39,14 @@ export function PoolComparisonPanel({ token0Symbol = "XORR", token1Symbol = "USD
   const [isLoadingMarket, setIsLoadingMarket] = useState(true);
   const [marketError, setMarketError] = useState<string | null>(null);
 
-  const poolsAddress = CONTRACT_ADDRESSES.POOLS as Address;
-  const isXorrConfigured = poolsAddress.toLowerCase() !== ZERO_ADDRESS;
+  const poolsAddress = "0x892a4e223f022bc4e527c102c912a3ef84101sui_registry";
+  const isXorrConfigured = true;
 
-  const omegaToken0Cfg = TOKENS[token0Symbol] ?? TOKENS.WMantle;
-  const omegaToken1Cfg = TOKENS[token1Symbol] ?? TOKENS.USDC;
+  const token0 = { symbol: token0Symbol, decimals: 9 };
+  const token1 = { symbol: token1Symbol, decimals: 6 };
 
-  const [token0Address, token1Address] = useMemo(() => {
-    const a0 = omegaToken0Cfg.address as Address;
-    const a1 = omegaToken1Cfg.address as Address;
-    return a0.toLowerCase() < a1.toLowerCase() ? [a0, a1] : [a1, a0];
-  }, [omegaToken0Cfg, omegaToken1Cfg]);
-
-  const token0 =
-    token0Address.toLowerCase() === (omegaToken0Cfg.address as string).toLowerCase()
-      ? omegaToken0Cfg
-      : omegaToken1Cfg;
-  const token1 = token0 === omegaToken0Cfg ? omegaToken1Cfg : omegaToken0Cfg;
-
-  const { data: poolId } = useReadContract({
-    address: poolsAddress,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: "getPoolId",
-    args: [token0Address, token1Address],
-    chainId: getDefaultChainId(),
-    query: {
-      enabled: isXorrConfigured,
-      refetchInterval: REFRESH_MS,
-    },
-  });
-
-  const { data: poolInfo } = useReadContract({
-    address: poolsAddress,
-    abi: MultiTokenLiquidityPoolsABI,
-    functionName: "getPoolInfo",
-    args: [poolId as bigint],
-    chainId: getDefaultChainId(),
-    query: {
-      enabled: isXorrConfigured && poolId != null,
-      refetchInterval: REFRESH_MS,
-    },
-  });
+  const activePoolId = 1;
+  const { poolInfo } = usePoolDetails(activePoolId, token0Symbol, token1Symbol);
 
   useEffect(() => {
     let disposed = false;
@@ -122,10 +84,9 @@ export function PoolComparisonPanel({ token0Symbol = "XORR", token1Symbol = "USD
     };
   }, []);
 
-  const poolTuple = poolInfo as readonly [Address, Address, bigint, bigint, bigint] | undefined;
-  const reserve0 = Number.parseFloat(formatUnits(poolTuple?.[2] ?? 0n, token0.decimals));
-  const reserve1 = Number.parseFloat(formatUnits(poolTuple?.[3] ?? 0n, token1.decimals));
-  const totalSupply = Number.parseFloat(formatUnits(poolTuple?.[4] ?? 0n, 18));
+  const reserve0 = poolInfo ? parseFloat(poolInfo.reserve0) : 0;
+  const reserve1 = poolInfo ? parseFloat(poolInfo.reserve1) : 0;
+  const totalSupply = poolInfo ? parseFloat(poolInfo.totalSupply) : 0;
   const zeroGPoolExplorer =
     jaineMarket && zeroGExplorerBase(jaineMarket.chainId)
       ? `${zeroGExplorerBase(jaineMarket.chainId)}/address/${jaineMarket.poolAddress}`
@@ -138,7 +99,7 @@ export function PoolComparisonPanel({ token0Symbol = "XORR", token1Symbol = "USD
           <h3 className="text-lg font-semibold">Pool Details</h3>
         </div>
         <span className="text-[11px] px-2 py-1 rounded-full border border-primary/30 text-primary">
-          Mantle
+          Sui
         </span>
       </div>
 
@@ -251,7 +212,7 @@ export function PoolComparisonPanel({ token0Symbol = "XORR", token1Symbol = "USD
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Pool ID</span>
-                <span className="font-mono">{poolId != null ? poolId.toString() : "-"}</span>
+                <span className="font-mono">#{activePoolId}</span>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Reserve ({token0.symbol})</span>
@@ -268,7 +229,7 @@ export function PoolComparisonPanel({ token0Symbol = "XORR", token1Symbol = "USD
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Pools Contract</span>
                 <a
-                  href={getExplorerLink(getDefaultChainId(), "address", poolsAddress)}
+                  href={`https://suiscan.xyz/mainnet/object/${poolsAddress}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-primary hover:underline"

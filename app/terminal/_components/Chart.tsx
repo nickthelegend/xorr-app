@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { useConnectModal } from "@rainbow-me/rainbowkit";
-import { useAccount } from "wagmi";
+import { useCurrentAccount, ConnectModal } from "@mysten/dapp-kit";
 import {
   Camera,
   CalendarDays,
@@ -84,6 +83,7 @@ const chartColors = {
 };
 
 export function Chart({ marketId }: { marketId: string }) {
+  const [isConnectOpen, setIsConnectOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
@@ -116,10 +116,10 @@ export function Chart({ marketId }: { marketId: string }) {
     VOL: true,
   });
   const [stats, setStats] = useState<BtcStats>({
-    symbol: "WMantle",
-    pairLabel: "WMantle/USDC.e",
-    networkName: "Mantle",
-    dex: "Jaine",
+    symbol: "XORR",
+    pairLabel: "XORR/USDO",
+    networkName: "Sui",
+    dex: "Xorr Pools",
     mark: 0,
     index: 0,
     changeAmount: 0,
@@ -131,7 +131,7 @@ export function Chart({ marketId }: { marketId: string }) {
   });
   const [latestCandle, setLatestCandle] = useState<BtcCandle | null>(null);
   const [status, setStatus] = useState<"loading" | "live" | "offline">("loading");
-  const explorerBase = "https://chainscan.0g.ai";
+  const explorerBase = "https://suiscan.xyz/mainnet";
   const [utcTime, setUtcTime] = useState("");
   const [bottomTab, setBottomTab] = useState("Positions (0)");
   const [indicatorMenuOpen, setIndicatorMenuOpen] = useState(false);
@@ -622,8 +622,16 @@ export function Chart({ marketId }: { marketId: string }) {
             </button>
           ))}
         </div>
-        <BottomPanel activeTab={bottomTab} stats={stats} trades={trades} tradesLoading={tradesLoading} explorerBase={explorerBase} />
+        <BottomPanel 
+          activeTab={bottomTab} 
+          stats={stats} 
+          trades={trades} 
+          tradesLoading={tradesLoading} 
+          explorerBase={explorerBase} 
+          openConnectModal={() => setIsConnectOpen(true)}
+        />
       </div>
+      <ConnectModal trigger={<button className="hidden">Connect</button>} open={isConnectOpen} onOpenChange={setIsConnectOpen} />
     </div>
   );
 }
@@ -643,15 +651,17 @@ function BottomPanel({
   trades,
   tradesLoading,
   explorerBase,
+  openConnectModal,
 }: {
   activeTab: string;
   stats: BtcStats;
   trades: DexTrade[];
   tradesLoading: boolean;
   explorerBase: string;
+  openConnectModal: () => void;
 }) {
-  const { openConnectModal } = useConnectModal();
-  const { isConnected } = useAccount();
+  const account = useCurrentAccount();
+  const isConnected = !!account;
 
   if (activeTab === "Pool") {
     return (
@@ -746,7 +756,7 @@ function BottomPanel({
     <div className="h-48 flex flex-col items-center justify-center gap-3">
       <div className="text-sm text-muted-foreground">No wallet detected</div>
       <button
-        onClick={openConnectModal}
+        onClick={() => openConnectModal()}
         className="px-6 h-9 rounded-full bg-primary/15 border border-primary/30 text-primary text-sm font-medium hover:bg-primary/25 transition-colors"
       >
         Connect Wallet

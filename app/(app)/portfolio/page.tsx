@@ -14,9 +14,9 @@ import {
   PortfolioTable,
   type PortfolioRow,
 } from "@/components/portfolio/PortfolioTable";
-import { useAvalancheWallet } from "@/hooks/use-avalanche-wallet";
+import { useWallet } from "@/hooks/use-wallet";
 import { useTokenBalances } from "@/hooks/use-token-balances";
-import { TOKEN_ADDRESSES } from "@/contracts/config";
+import { TOKEN_ADDRESSES } from "@/lib/sui-utils";
 
 // Token logo mapping
 const TOKEN_LOGOS: Record<string, string> = {
@@ -68,7 +68,7 @@ const generateChartData = (
 };
 
 export default function Index() {
-  const { address, isConnected } = useAvalancheWallet();
+  const { address, isConnected } = useWallet();
   const { balances } = useTokenBalances(address);
   const [selectedTokenIds, setSelectedTokenIds] = useState<Set<string>>(
     new Set(),
@@ -279,7 +279,7 @@ export default function Index() {
               Connect Your Wallet
             </h3>
             <p className="text-muted-foreground max-w-md mx-auto">
-              Please connect your Avalanche wallet to view your portfolio and
+              Please connect your Sui wallet to view your portfolio and
               token holdings.
             </p>
           </motion.div>
