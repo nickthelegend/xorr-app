@@ -166,7 +166,7 @@ export function PoolComparisonPanel({ token0Symbol = "XORR", token1Symbol = "USD
           )}
         >
           <Droplets className="w-3.5 h-3.5" />
-          Xorrga
+          Xorr
         </button>
       </div>
 
@@ -234,12 +234,12 @@ export function PoolComparisonPanel({ token0Symbol = "XORR", token1Symbol = "USD
         </div>
       )}
 
-      {/* Xorrga Tab */}
+      {/* Xorr Tab */}
       {activeTab === "omega" && (
         <div className="rounded-xl border border-border/70 bg-muted/25 p-4 space-y-3">
           {!isXorrConfigured ? (
             <p className="text-sm text-muted-foreground">
-              Xorrga pool contract is not deployed on this network yet.
+              Xorr pool contract is not deployed on this network yet.
             </p>
           ) : (
             <>

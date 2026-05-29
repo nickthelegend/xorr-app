@@ -39,4 +39,4 @@ changes: implemented Phase 6 — Orchestrator & LangGraph; ats/orchestrator/ wit
 [2026-05-17 15:30]
 user: ansu555
 branch: main
-changes: added Jaine/Xorrga tabs to PoolComparisonPanel; Xorrga tab now reflects selected token pair dynamically; disabled Limit/Buy/Sell buttons visually in SwapCardDex; lifted token state in trade and liquidity pages
+changes: added Jaine/Xorr tabs to PoolComparisonPanel; Xorr tab now reflects selected token pair dynamically; disabled Limit/Buy/Sell buttons visually in SwapCardDex; lifted token state in trade and liquidity pages

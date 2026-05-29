@@ -28,4 +28,5 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
   { name: "Txns", url: "/transactions", icon: Receipt },
   { name: "Builder", url: "/agent-builder", icon: Cpu },
   { name: "Research", url: "/research", icon: BookOpen },
+  { name: "Docs", url: "#", icon: BookOpen },
 ];

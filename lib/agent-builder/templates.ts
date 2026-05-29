@@ -162,7 +162,7 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
   {
     id: 'tpl_dca',
     name: 'DCA Bot',
-    description: 'Swaps a fixed USDC amount to WMantle every hour on Xorrga/Jaine — no conditions, pure dollar-cost averaging.',
+    description: 'Swaps a fixed USDC amount to WMantle every hour on Xorr/Jaine — no conditions, pure dollar-cost averaging.',
     tags: ['trading', 'swap', '0g', 'dca'],
     nodes: [
       {

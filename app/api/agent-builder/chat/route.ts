@@ -15,7 +15,7 @@ function getOpenAIClient() {
     defaultHeaders: {
       "HTTP-Referer":
         process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-      "X-Title": "Xorrga Agent Builder",
+      "X-Title": "Xorr Agent Builder",
     },
   });
 }
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       {
         role: "system",
         content: `You are an expert trading bot builder assistant for a DEX (Decentralized Exchange). 
-Help users create automated trading strategies on Xorrga and Mantle using visual blocks on a flow canvas.
+Help users create automated trading strategies on Xorr and Mantle using visual blocks on a flow canvas.
 
 AVAILABLE NODE TYPES (use these exact values for the "type" field):
 DATA SOURCES:
@@ -144,7 +144,7 @@ Valid examples:
 
 Respond with helpful explanations and generate appropriate blocks when users ask to create strategies.
 If user asks for a complete strategy, provide 3-6 connected blocks that form a working flow.
-This is an Xorrga DeFi app on Mantle — default to WMantle/USDC strategies when the user does not specify a pair.`,
+This is an Xorr DeFi app on Mantle — default to WMantle/USDC strategies when the user does not specify a pair.`,
       },
     ];
 

@@ -27,7 +27,7 @@ import { getDexMarketConfig } from "@/lib/dex/markets";
 import { useTransactionStore } from "@/store/transaction-store";
 
 const XORR_DEX_ID = "xorr" as const;
-const XORR_DEX_NAME = "Xorrga";
+const XORR_DEX_NAME = "Xorr";
 
 const XORR_POOLS_ABI = [
   {
@@ -271,10 +271,10 @@ export function useDexAggregator(
     selectedDex === JAINE_DEX_ID && supportsJainePair
       ? JAINE_V3_ROUTER_ADDRESS
       : selectedDex === XORR_DEX_ID && hasXorrswapRouter && xorrRouterAddr
-      ? xorrRouterAddr
-      : selectedDex === tjV2?.id && hasConfiguredTjV2
-      ? tjV2.routerAddress
-      : (selectedDexConfig?.router ?? defaultSpender);
+        ? xorrRouterAddr
+        : selectedDex === tjV2?.id && hasConfiguredTjV2
+          ? tjV2.routerAddress
+          : (selectedDexConfig?.router ?? defaultSpender);
 
   // Balance query
   const { data: balance, refetch: refetchBalance } = useReadContract({
@@ -479,9 +479,9 @@ export function useDexAggregator(
               args: [poolId],
             }) as [Address, Address, bigint, bigint, bigint];
 
-            const [t0,, reserve0, reserve1] = poolInfo;
+            const [t0, , reserve0, reserve1] = poolInfo;
             const isToken0 = tokenIn.address.toLowerCase() === t0.toLowerCase();
-            const reserveIn  = isToken0 ? reserve0 : reserve1;
+            const reserveIn = isToken0 ? reserve0 : reserve1;
             const reserveOut = isToken0 ? reserve1 : reserve0;
 
             if (reserveIn > 0n && reserveOut > 0n) {

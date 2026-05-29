@@ -56,7 +56,7 @@ interface ApiMessage {
 }
 
 const WELCOME_MESSAGE =
-  "Hi! I'm your **Xorrga bot builder agent**.\n\nTell me what Mantle trading strategy you want and I'll build it on the canvas.\n\n*For example: \"Build a BTC momentum tracker that marks the chart when price rises\"*";
+  "Hi! I'm your **Xorr bot builder agent**.\n\nTell me what Mantle trading strategy you want and I'll build it on the canvas.\n\n*For example: \"Build a BTC momentum tracker that marks the chart when price rises\"*";
 
 // ─── Markdown renderer ────────────────────────────────────────────────────────
 
@@ -260,7 +260,7 @@ async function* parseSSE(body: ReadableStream<Uint8Array>) {
         if (data === "[DONE]") return;
         try {
           yield JSON.parse(data);
-        } catch {}
+        } catch { }
       }
     }
   }
@@ -303,8 +303,8 @@ export default function AgentSidebar() {
     setMessages((prev) =>
       prev.map((msg) =>
         msg.id === "welcome" &&
-        msg.role === "assistant" &&
-        msg.content.includes("AVAX bot builder agent")
+          msg.role === "assistant" &&
+          msg.content.includes("AVAX bot builder agent")
           ? { ...msg, content: WELCOME_MESSAGE }
           : msg,
       ),
@@ -505,7 +505,7 @@ export default function AgentSidebar() {
           let args: Record<string, unknown> = {};
           try {
             args = JSON.parse(tc.args);
-          } catch {}
+          } catch { }
 
           if (tc.name === "ask_user") {
             const askId = `ask_${Date.now()}`;
@@ -629,7 +629,7 @@ export default function AgentSidebar() {
             AI Agent
           </p>
           <p className="text-white/30 text-[10px] mt-0.5 leading-none">
-            Xorrga Bot Builder
+            Xorr Bot Builder
           </p>
         </div>
         {loading && (

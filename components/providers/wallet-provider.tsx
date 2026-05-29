@@ -38,7 +38,7 @@ export function WalletProvider({
       supportedChains.map((chain) => [chain.id, http(chain.rpcUrls.default.http[0])]),
     );
     return getDefaultConfig({
-      appName: "Xorrga",
+      appName: "Xorr",
       projectId: walletConnectProjectId || "walletconnect-disabled",
       chains: supportedChains,
       transports,

@@ -8,8 +8,8 @@ export function Logo() {
       <Image
         src="/logo.png"
         alt="Logo"
-        width={56}
-        height={56}
+        width={72}
+        height={72}
         className="flex-shrink-0"
       />
     </div>

@@ -15,13 +15,13 @@ export function Header() {
       >
         <Image
           src="/logo.png"
-          alt="Xorrga"
+          alt="Xorr"
           width={28}
           height={28}
           className="flex-shrink-0 rounded-full"
           priority
         />
-        <span className="text-sm font-semibold text-foreground tracking-tight">Xorrga</span>
+        <span className="text-sm font-semibold text-foreground tracking-tight">Xorr</span>
         <span className="text-[9px] font-mono font-bold tracking-widest text-[#CCFF00] bg-[#CCFF00]/10 border border-[#CCFF00]/20 px-1.5 py-0.5 rounded uppercase select-none">Sui</span>
       </Link>
       <div className="hidden min-w-0 flex-1 justify-center overflow-hidden md:flex">

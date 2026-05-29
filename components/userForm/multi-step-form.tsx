@@ -269,7 +269,7 @@ export function MultiStepForm() {
 
         {/* Branding */}
         <p className="text-center text-xs text-muted-foreground/50 mt-4">
-          Xorrga · Built on Sui
+          Xorr · Built on Sui
         </p>
       </div>
     </div>
