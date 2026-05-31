@@ -7,9 +7,11 @@ import { DEFAULT_DEX_MARKET_ID } from "@/lib/dex/markets";
 import { Header } from "./_components/Header";
 import { TokenList } from "./_components/TokenList";
 import { Chart } from "./_components/Chart";
-import { OrderBook } from "./_components/OrderBook";
+import { OrderBookTile } from "./_components/OrderBookTile";
+import { OpenOrdersTile } from "./_components/OpenOrdersTile";
 import { TradePanel } from "./_components/TradePanel";
 import { Footer } from "./_components/Footer";
+import { DEEPBOOK_POOLS } from "@/lib/deepbook/client";
 
 export default function TerminalPage() {
   const [marketId, setMarketId] = useState(DEFAULT_DEX_MARKET_ID);
@@ -44,7 +46,14 @@ export default function TerminalPage() {
           collapseLabel="Collapse liquidity depth panel"
           expandLabel="Expand liquidity depth panel"
         >
-          <OrderBook marketId={marketId} />
+          <div className="flex flex-col h-full border-r border-border bg-background">
+            <div className="flex-1 min-h-[300px]">
+              <OrderBookTile poolId={DEEPBOOK_POOLS.SUI_USDC} />
+            </div>
+            <div className="h-[250px] border-t border-border overflow-hidden">
+              <OpenOrdersTile />
+            </div>
+          </div>
         </CollapsiblePanel>
         <CollapsiblePanel
           panelId="terminal-trade-panel"

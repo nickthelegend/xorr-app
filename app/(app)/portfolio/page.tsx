@@ -17,6 +17,7 @@ import {
 import { useWallet } from "@/hooks/use-wallet";
 import { useTokenBalances } from "@/hooks/use-token-balances";
 import { TOKEN_ADDRESSES } from "@/lib/sui-utils";
+import { BalanceManagerWidget } from "@/components/portfolio/BalanceManagerWidget";
 
 // Token logo mapping
 const TOKEN_LOGOS: Record<string, string> = {
@@ -316,8 +317,8 @@ export default function Index() {
     <div className="min-h-screen pt-24">
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8 space-y-8">
-        {/* Top Row — Net Worth | Agent Wallet | Agent Settings */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        {/* Top Row — Net Worth | Agent Wallet | Agent Settings | DeepBook Balance Manager */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-stretch">
           <div className="h-full">
             <NetWorthCard
               netWorthUsd={totalPortfolioValue}
@@ -330,6 +331,9 @@ export default function Index() {
           </div>
           <div className="h-full">
             <AgentSettingsCard />
+          </div>
+          <div className="h-full">
+            <BalanceManagerWidget />
           </div>
         </div>
 

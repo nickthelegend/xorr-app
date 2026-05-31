@@ -14,6 +14,7 @@ import {
 } from "@/components/explore/TransactionsTable";
 import { SearchBar } from "@/components/explore/SearchBar";
 import { TableFilters } from "@/components/explore/TableFilters";
+import { DeepBookStats } from "@/components/explore/DeepBookStats";
 
 // Mock data for transactions only
 const mockTransactions: TransactionRow[] = [
@@ -181,6 +182,9 @@ export default function Explorer() {
   return (
     <div className="min-h-screen">
       <div className="max-w-[1600px] mx-auto px-4 md:px-6 pt-32 pb-6 space-y-6">
+        {/* DeepBook Pool Stats */}
+        <DeepBookStats />
+
         {/* Stats Widgets */}
         <StatsWidgetsGrid metrics={metrics} />
 

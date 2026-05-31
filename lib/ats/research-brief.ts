@@ -63,7 +63,7 @@ function buildExecutionSummary(
     return {
       mode,
       status: 'submitted',
-      summary: `Execution submitted on Mantle chain ${chainId} with ${executionResult.token_in} -> ${executionResult.token_out}.`,
+      summary: `Execution submitted on Sui Network via DeepBook V3 with ${executionResult.token_in} -> ${executionResult.token_out}.`,
       chain_id: chainId,
       tx_hash: executionResult.tx_hash,
     }
@@ -73,7 +73,7 @@ function buildExecutionSummary(
     return {
       mode,
       status: 'blocked',
-      summary: executionResult.error ?? 'Execution is currently blocked on Mantle.',
+      summary: executionResult.error ?? 'Execution is currently blocked on Sui Network.',
       chain_id: chainId,
       tx_hash: executionResult.tx_hash,
     }
@@ -83,7 +83,7 @@ function buildExecutionSummary(
     return {
       mode,
       status: 'approval_required',
-      summary: `The thesis is actionable on Mantle, but execution still requires your approval for a ${consensus.decision} of about $${sizing.size_usd.toFixed(2)}.`,
+      summary: `The thesis is actionable on Sui Network via DeepBook V3, but execution still requires your approval for a ${consensus.decision} of about $${sizing.size_usd.toFixed(2)}.`,
       chain_id: chainId,
       tx_hash: null,
     }
@@ -93,7 +93,7 @@ function buildExecutionSummary(
     return {
       mode,
       status: 'ready',
-      summary: `The setup is executable on Mantle once routing and wallet conditions are satisfied.`,
+      summary: `The setup is executable on Sui Network via DeepBook V3 once routing and BalanceManager conditions are satisfied.`,
       chain_id: chainId,
       tx_hash: null,
     }

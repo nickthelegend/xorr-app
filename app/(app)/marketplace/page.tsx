@@ -31,6 +31,9 @@ import {
   type MarketplaceIndicatorRow,
 } from "@/components/marketplace/indicator-card"
 import { cn } from "@/lib/utils"
+import { PredictMarketCard } from "@/components/marketplace/PredictMarketCard"
+import type { PredictMarket } from "@/lib/deepbook/types"
+
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -113,6 +116,37 @@ const DEFAULT_FILTERS: FilterState = {
   asset: "",
   regime: "",
 }
+
+const MOCK_PREDICT_MARKETS: PredictMarket[] = [
+  {
+    marketId: "0x1111111111111111111111111111111111111111111111111111111111111111",
+    question: "Will Sui Network Total Value Locked (TVL) cross $1.5 Billion by Q4 2026?",
+    resolutionTime: Date.now() + 86400000 * 90,
+    yesPrice: 0.65,
+    noPrice: 0.35,
+    totalVolume: 425000,
+    status: 'open',
+  },
+  {
+    marketId: "0x2222222222222222222222222222222222222222222222222222222222222222",
+    question: "Will DeepBook V3 daily trading volume exceed $500 Million in June 2026?",
+    resolutionTime: Date.now() + 86400000 * 30,
+    yesPrice: 0.42,
+    noPrice: 0.58,
+    totalVolume: 189000,
+    status: 'open',
+  },
+  {
+    marketId: "0x3333333333333333333333333333333333333333333333333333333333333333",
+    question: "Will SUI token price trade above $4.50 before the end of July 2026?",
+    resolutionTime: Date.now() + 86400000 * 60,
+    yesPrice: 0.55,
+    noPrice: 0.45,
+    totalVolume: 852000,
+    status: 'open',
+  },
+]
+
 
 // ── Section header ────────────────────────────────────────────────────────────
 
@@ -351,7 +385,7 @@ function FeaturedRow({ items }: { items: StrategyCardV2Data[] }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function MarketplacePage() {
-  const [tab, setTab] = useState<"strategies" | "indicators">("strategies")
+  const [tab, setTab] = useState<"strategies" | "indicators" | "predict">("strategies")
   const [search, setSearch] = useState("")
   const [sort, setSort] = useState("newest")
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS)
@@ -434,8 +468,8 @@ export default function MarketplacePage() {
           Marketplace
         </h1>
         <p className="mt-2 text-zinc-400">
-          Discover, activate, and build on community-published trading strategies
-          and indicators — all logic encrypted on Mantle Storage.
+          Discover, activate, and build on community-published trading strategies,
+          indicators, and prediction markets — all logic executed via DeepBook V3 on Sui Network.
         </p>
       </div>
 
@@ -511,6 +545,7 @@ export default function MarketplacePage() {
         <TabsList className="bg-zinc-900 border border-zinc-800 mb-8">
           <TabsTrigger value="strategies">Strategies</TabsTrigger>
           <TabsTrigger value="indicators">Indicators</TabsTrigger>
+          <TabsTrigger value="predict">Prediction Markets</TabsTrigger>
         </TabsList>
 
         {/* ── Strategies tab ───────────────────────────────────────── */}
@@ -651,6 +686,21 @@ export default function MarketplacePage() {
               No published indicators yet. Create from the Agent Builder.
             </p>
           )}
+        </TabsContent>
+
+        {/* ── Prediction Markets tab ───────────────────────────────── */}
+        <TabsContent value="predict" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-zinc-100">Active Prediction Markets</h2>
+              <p className="text-xs text-zinc-400 mt-1">Binary options and outcome predictions secured by DeepBook V3 PredictManager.</p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {MOCK_PREDICT_MARKETS.map((market) => (
+              <PredictMarketCard key={market.marketId} market={market} />
+            ))}
+          </div>
         </TabsContent>
       </Tabs>
     </div>

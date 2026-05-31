@@ -271,8 +271,8 @@ function AssistantMessage({
                 border: "1px solid rgba(255,255,255,0.06)",
               }}
             >
-              <p className="text-[9px] uppercase tracking-[0.18em] text-white/24">
-                Mantle Execution
+              <p className="text-[9px] uppercase tracking-[0.22em] text-white/24">
+                DeepBook Execution
               </p>
               <p className="mt-1 text-[12px] font-medium text-white/88">
                 {brief.execution.status.replace(/_/g, " ")}
@@ -418,7 +418,7 @@ function ApprovalBanner({
       </div>
 
       <p className="mt-3 text-[11px] leading-relaxed text-white/58">
-        The agents found an executable thesis on Mantle. Approve to continue into the
+        The agents found an executable thesis on Sui Network. Approve to continue into the
         execution path, or review it in Terminal first.
       </p>
 
@@ -501,7 +501,7 @@ export default function ResearchChat() {
 
       addUserMessage(
         executionApproved
-          ? "Approve and execute the current Mantle thesis."
+          ? "Approve and execute the current DeepBook V3 thesis."
           : trimmed,
       );
       startAssistantDraft(
@@ -632,7 +632,7 @@ export default function ResearchChat() {
               ATS Research
             </p>
             <p className="truncate text-[10px] text-white/34">
-              Six-agent report desk for Mantle research runs
+              Six-agent report desk for Sui Network research runs
             </p>
           </div>
         </div>
