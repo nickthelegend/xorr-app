@@ -11,6 +11,7 @@ const POOL_META: Record<PoolKey, { base: string; quote: string }> = {
   SUI_USDC:  { base: 'SUI',  quote: 'USDC' },
   DEEP_SUI:  { base: 'DEEP', quote: 'SUI'  },
   DEEP_USDC: { base: 'DEEP', quote: 'USDC' },
+  XORR_USDO: { base: 'XORR', quote: 'USDO' },
 };
 
 export default function TradePage() {

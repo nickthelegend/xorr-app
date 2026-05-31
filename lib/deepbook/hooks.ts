@@ -292,12 +292,16 @@ export function buildWithdrawTx({
 }): Transaction {
   const tx = new Transaction();
 
+  const lowerCoin = coinType.toLowerCase();
+  const is6Decimals = lowerCoin.includes('coin::coin') || lowerCoin.includes('usdc') || lowerCoin.includes('usdo');
+  const decimalsMultiplier = is6Decimals ? 1e6 : 1e9;
+
   const coin = tx.moveCall({
     target: `deepbook::balance_manager::withdraw`,
     typeArguments: [coinType],
     arguments: [
       tx.object(balanceManagerId),
-      tx.pure.u64(Math.round(amount * 1e9)),
+      tx.pure.u64(Math.round(amount * decimalsMultiplier)),
     ],
   });
 

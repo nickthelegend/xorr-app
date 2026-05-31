@@ -5,7 +5,7 @@ export function getDeepBookClient(suiClient: any, address?: string): DeepBookCli
   return new DeepBookClient({
     client: suiClient,
     address: address || '0x0000000000000000000000000000000000000000000000000000000000000000',
-    network: 'mainnet',
+    network: 'testnet',
   });
 }
 
@@ -17,6 +17,7 @@ export const DEEPBOOK_POOLS = {
   SUI_USDC:  '0x4405b50d791fd3346754e8171aaab6bc2ed26c2c46efdd033c14b30ae507ac33',
   XORR_USDC: '0xf948981b806057580f91622417534f491da5f61aeaf0a7595de6a6e58c8e81ee',
   XORR_SUI:  '0xb663828d6217467c8a1838a03793da896cbe745b150ebd57d82f814ca579fc22',
+  XORR_USDO: '0x080c3f29161061f18910ca04f3ede0a276a65caf36ed20e51bce4742485c309c',
 } as const;
 
 export const DEEPBOOK_CONFIG = {

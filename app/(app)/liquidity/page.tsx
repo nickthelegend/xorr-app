@@ -12,7 +12,7 @@ export default function LiquidityPage() {
   const { mutate: sign } = useSignAndExecuteTransaction();
   const client = useSuiClient();
 
-  const [activeAsset, setActiveAsset] = useState<'SUI' | 'USDC' | 'DEEP'>('SUI');
+  const [activeAsset, setActiveAsset] = useState<'SUI' | 'USDC' | 'DEEP' | 'XORR' | 'USDO'>('SUI');
   const [depositAmount, setDepositAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [busy, setBusy] = useState(false);
@@ -146,18 +146,26 @@ export default function LiquidityPage() {
                   <div className="h-px bg-white/5" />
                   <div className="space-y-3">
                     <p className="text-[10px] text-white/30 uppercase">Liquid Reserves</p>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="p-2.5 rounded bg-black/40 border border-white/5">
-                        <p className="text-[10px] text-white/40 mb-1">SUI</p>
-                        <p className="text-[#ccff00] font-semibold tabular-nums">{bm.balances.SUI?.toFixed(4) ?? '0.0000'}</p>
+                    <div className="grid grid-cols-5 gap-2">
+                      <div className="p-2 rounded bg-black/40 border border-white/5 text-center">
+                        <p className="text-[9px] text-white/40 mb-1">SUI</p>
+                        <p className="text-[#ccff00] font-semibold tabular-nums text-[10px]">{bm.balances.SUI?.toFixed(2) ?? '0.00'}</p>
                       </div>
-                      <div className="p-2.5 rounded bg-black/40 border border-white/5">
-                        <p className="text-[10px] text-white/40 mb-1">USDC</p>
-                        <p className="text-[#ccff00] font-semibold tabular-nums">{bm.balances.USDC?.toFixed(2) ?? '0.00'}</p>
+                      <div className="p-2 rounded bg-black/40 border border-white/5 text-center">
+                        <p className="text-[9px] text-white/40 mb-1">USDC</p>
+                        <p className="text-[#ccff00] font-semibold tabular-nums text-[10px]">{bm.balances.USDC?.toFixed(2) ?? '0.00'}</p>
                       </div>
-                      <div className="p-2.5 rounded bg-black/40 border border-white/5">
-                        <p className="text-[10px] text-white/40 mb-1">DEEP</p>
-                        <p className="text-[#ccff00] font-semibold tabular-nums">{bm.balances.DEEP?.toFixed(2) ?? '0.00'}</p>
+                      <div className="p-2 rounded bg-black/40 border border-white/5 text-center">
+                        <p className="text-[9px] text-white/40 mb-1">DEEP</p>
+                        <p className="text-[#ccff00] font-semibold tabular-nums text-[10px]">{bm.balances.DEEP?.toFixed(2) ?? '0.00'}</p>
+                      </div>
+                      <div className="p-2 rounded bg-black/40 border border-white/5 text-center">
+                        <p className="text-[9px] text-white/40 mb-1">XORR</p>
+                        <p className="text-[#ccff00] font-semibold tabular-nums text-[10px]">{bm.balances.XORR?.toFixed(2) ?? '0.00'}</p>
+                      </div>
+                      <div className="p-2 rounded bg-black/40 border border-white/5 text-center">
+                        <p className="text-[9px] text-white/40 mb-1">USDO</p>
+                        <p className="text-[#ccff00] font-semibold tabular-nums text-[10px]">{bm.balances.USDO?.toFixed(2) ?? '0.00'}</p>
                       </div>
                     </div>
                   </div>
@@ -171,7 +179,7 @@ export default function LiquidityPage() {
             <div>
               <h3 className="text-white font-sans text-sm font-semibold mb-3">Deposit Asset</h3>
               <div className="flex gap-2 mb-4 bg-black/40 p-1 rounded-lg">
-                {(['SUI', 'USDC', 'DEEP'] as const).map((asset) => (
+                {(['SUI', 'USDC', 'DEEP', 'XORR', 'USDO'] as const).map((asset) => (
                   <button
                     key={asset}
                     onClick={() => setActiveAsset(asset)}
@@ -210,7 +218,7 @@ export default function LiquidityPage() {
             <div>
               <h3 className="text-white font-sans text-sm font-semibold mb-3">Withdraw Asset</h3>
               <div className="flex gap-2 mb-4 bg-black/40 p-1 rounded-lg">
-                {(['SUI', 'USDC', 'DEEP'] as const).map((asset) => (
+                {(['SUI', 'USDC', 'DEEP', 'XORR', 'USDO'] as const).map((asset) => (
                   <button
                     key={asset}
                     onClick={() => setActiveAsset(asset)}

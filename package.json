@@ -15,7 +15,13 @@
     "hardhat:tokens": "cd mantle-contracts && npx hardhat run scripts/deployTokens.js --network mantle",
     "hardhat:xorr-liquidity": "cd mantle-contracts && npx hardhat run scripts/addLiquidityXORR.js --network mantle",
     "axl:agent": "bun run scripts/axl-agent-service.ts",
-    "axl:demo": "bun run scripts/axl-demo.ts"
+    "axl:demo": "bun run scripts/axl-demo.ts",
+    "test":          "vitest run",
+    "test:watch":    "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:deepbook": "vitest run tests/deepbook/",
+    "test:margin":   "vitest run tests/deepbook/margin.test.ts",
+    "test:predict":  "vitest run tests/deepbook/predict.test.ts"
   },
   "dependencies": {
     "@0glabs/0g-ts-sdk": "^0.3.3",
@@ -89,18 +95,25 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@types/node": "^20.0.0",
     "@types/pg": "^8.20.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/react-grid-layout": "^2.1.0",
+    "@vitejs/plugin-react": "^6.0.2",
+    "@vitest/coverage-v8": "^4.1.7",
     "autoprefixer": "^10.4.0",
     "eslint": "^8.0.0",
     "eslint-config-next": "^15.0.0",
+    "jsdom": "^29.1.1",
     "pg": "^8.20.0",
     "postcss": "^8.4.0",
     "shadcn": "^3.6.3",
     "tailwindcss": "^3.4.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "undici": "^8.3.0",
+    "vitest": "^4.1.7"
   }
 }

@@ -37,8 +37,9 @@ export function buildWithdrawTx(params: {
   recipient: string;
 }): Transaction {
   const tx = new Transaction();
-  const isUsdc = params.coinType.includes('coin::COIN');
-  const amt = isUsdc ? toUsdc(params.amount) : toMist(params.amount);
+  const lowerCoin = params.coinType.toLowerCase();
+  const is6Decimals = lowerCoin.includes('coin::coin') || lowerCoin.includes('usdc') || lowerCoin.includes('usdo');
+  const amt = is6Decimals ? toUsdc(params.amount) : toMist(params.amount);
   const coin = tx.moveCall({
     target: `deepbook::balance_manager::withdraw`,
     typeArguments: [params.coinType],
