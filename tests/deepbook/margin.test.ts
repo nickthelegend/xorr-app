@@ -1,5 +1,4 @@
-// tests/deepbook/margin.test.ts
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { suiClient, DEPLOYER, XORR_POOL } from './helpers';
 
 const MARGIN_STRUCT_TYPE = '0xfbd322126f1452fd4c89aedbaeb9fd0c44df9b5cedbe70d76bf80dc086031377::margin_manager::MarginManager';

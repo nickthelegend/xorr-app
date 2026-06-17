@@ -1,9 +1,7 @@
-// tests/deepbook/predict.test.ts
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { suiClient, DEPLOYER } from './helpers';
 
 const PREDICT_MANAGER_ID   = '0xc8736204d12f0a7277c86388a68bf8a194b0a14c5538ad13f22cbd8e2a38028a';
-const PREDICT_STRUCT_TYPE  = '0xf5ea2b3749c65d6e56507cc35388719aadb28f9cab873696a2f8687f5c785138::predict_manager::PredictManager';
 const PREDICT_MARKET_TYPE  = '0xf5ea2b3749c65d6e56507cc35388719aadb28f9cab873696a2f8687f5c785138::oracle::Oracle';
 const COIN_OBJ = '0xdeadbeef1234567890abcdef1234567890abcdef1234567890abcdef12345678';
 

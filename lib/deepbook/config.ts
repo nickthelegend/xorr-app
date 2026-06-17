@@ -2,13 +2,32 @@
 
 export const DEEPBOOK_ENV = 'testnet' as const; // change to 'testnet' for dev
 
-// ── Pool Object IDs (Sui testnet DeepBook V3 pools) ──────────────────────────
+// ── Pool Object IDs (Sui testnet DeepBook V3 pools, mutable for local sandbox) ──────────────────────────
 export const POOLS = {
   SUI_USDC:  '0x4405b50d791fd3346754e8171aaab6bc2ed26c2c46efdd033c14b30ae507ac33',
   DEEP_SUI:  '0xb663828d6217467c8a1838a03793da896cbe745b150ebd57d82f814ca579fc22',
   DEEP_USDC: '0xf948981b806057580f91622417534f491da5f61aeaf0a7595de6a6e58c8e81ee',
   XORR_USDO: '0x080c3f29161061f18910ca04f3ede0a276a65caf36ed20e51bce4742485c309c',
-} as const;
+};
+
+export function initializeSandboxPools(manifest: any) {
+  if (manifest && manifest.pools) {
+    if (manifest.pools.SUI_USDC?.poolId) {
+      (POOLS as any).SUI_USDC = manifest.pools.SUI_USDC.poolId;
+    }
+    if (manifest.pools.DEEP_SUI?.poolId) {
+      (POOLS as any).DEEP_SUI = manifest.pools.DEEP_SUI.poolId;
+    }
+  }
+  if (manifest && manifest.packages) {
+    if (manifest.packages.token?.packageId) {
+      (COIN_TYPES as any).DEEP = manifest.packages.token.packageId + '::deep::DEEP';
+    }
+    if (manifest.packages.usdc?.packageId) {
+      (COIN_TYPES as any).USDC = manifest.packages.usdc.packageId + '::usdc::USDC';
+    }
+  }
+}
 
 export type PoolKey = keyof typeof POOLS;
 
@@ -27,7 +46,7 @@ export const COIN_TYPES = {
   DEEP: '0xdeeb7a4662eec9f2f3def03fb937a663dddaa2e215b8078a284d026b7946501::deep::DEEP',
   XORR: '0xcce58c073fe38e06bca69674792098501f5a6cddac197f2565d6300ac0158a4b::xorr::XORR',
   USDO: '0xcce58c073fe38e06bca69674792098501f5a6cddac197f2565d6300ac0158a4b::usdo::USDO',
-} as const;
+};
 
 // ── Margin Manager (DeepBook Margin) ─────────────────────────────────────────
 export const MARGIN = {

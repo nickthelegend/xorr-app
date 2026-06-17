@@ -11,6 +11,7 @@ import { ChatProvider } from "@/components/providers/chat-provider";
 import { ChatbotPanel, ChatToggleButton } from "@/components/ui/chatbot-panel";
 import { OnboardingGuard } from "@/components/providers/onboarding-guard";
 import { DisconnectOverlay } from "@/components/onboarding/disconnect-overlay";
+import { SandboxProvider } from "@/components/providers/sandbox-provider";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ const { networkConfig } = createNetworkConfig({
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <SuiClientProvider networks={networkConfig} defaultNetwork="testnet">
+      <SuiClientProvider networks={networkConfig} defaultNetwork="localnet">
         <WalletProvider autoConnect>
           <ThemeProvider
             attribute="class"
@@ -34,6 +35,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           >
             <OnboardingGuard />
             <DisconnectOverlay />
+            <SandboxProvider />
             <ChatProvider>
               <BackgroundPaths />
               <div className="flex flex-col h-screen overflow-hidden">

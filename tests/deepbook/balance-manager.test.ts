@@ -1,14 +1,8 @@
-// tests/deepbook/balance-manager.test.ts
-import { describe, it, expect, beforeAll } from 'vitest';
-import { suiClient, makeDeepBookClient, DEPLOYER, assertObjectId } from './helpers';
-import type { DeepBookClient } from '@mysten/deepbook-v3';
+import { describe, it, expect } from 'vitest';
+import { suiClient, DEPLOYER, assertObjectId } from './helpers';
 
 describe('DeepBook — Balance Manager', () => {
-  let db: DeepBookClient;
 
-  beforeAll(() => {
-    db = makeDeepBookClient(DEPLOYER);
-  });
 
   it('can query owned objects for the deployer address', async () => {
     const owned = await suiClient.getOwnedObjects({ owner: DEPLOYER });

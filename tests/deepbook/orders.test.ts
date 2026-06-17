@@ -1,7 +1,5 @@
-// tests/deepbook/orders.test.ts
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { makeDeepBookClient, DEPLOYER, XORR_POOL } from './helpers';
-import type { DeepBookClient } from '@mysten/deepbook-v3';
 
 const FAKE_BM_ID  = '0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef';
 
