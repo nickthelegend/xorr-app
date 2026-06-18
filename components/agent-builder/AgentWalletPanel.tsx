@@ -2,7 +2,7 @@
 
 // Browser agent wallet panel — generate / unlock a Sui keypair that lives
 // only in this browser (encrypted with a passphrase). Once unlocked it's held
-// in memory so autonomous builder nodes (e.g. Confidential Order) can sign
+// in memory so autonomous builder nodes (e.g. DeepBook trade nodes) can sign
 // trades. The private key is never sent to any server.
 
 import { useEffect, useState } from "react";
