@@ -12,10 +12,11 @@ const { networkConfig } = createNetworkConfig({
   mainnet: { url: "https://fullnode.mainnet.sui.io:443", network: "mainnet" as any },
 });
 
+// Native Sui wallet provider (dapp-kit). No Dynamic auth.
 export function AvalancheWalletProvider({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <SuiClientProvider networks={networkConfig} defaultNetwork="localnet">
+      <SuiClientProvider networks={networkConfig} defaultNetwork="testnet">
         <SuiWalletProvider autoConnect>
           {children}
         </SuiWalletProvider>

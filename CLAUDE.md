@@ -6,18 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # Development
-bun run dev          # or: npm run dev
+bun run dev
 bun run build
 bun run lint
 
-# Smart contract operations (requires ../Avalanche_contract)
-npm run hardhat:compile
-npm run hardhat:test
-npm run hardhat:mint       # mint test tokens
-npm run hardhat:liquidity  # add liquidity
-npm run hardhat:swap       # execute swap
-npm run hardhat:multihop   # multi-hop swap
-npm run hardhat:quickstart # full setup
+# Sui Move (confidential pool) — in ../xorr-confidential-contracts
+sui move build
+sui move test
+sui client publish
+
+# Confidential dark-pool end-to-end test (real, no mocks)
+node ../xorr-confidential-sdk/scripts/e2e-test.mjs
 ```
 
 ## Environment
@@ -28,13 +27,21 @@ NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=  # required — from cloud.walletconnect.c
 
 ## Architecture
 
-**Xorrswap** is a DEX and autonomous agent platform on **Mantle Chain** (EVM-compatible, chainId 16600) using Next.js 15 App Router. The repo has no tests; validate with `bun run build` and visual inspection.
+> **This project is on Sui. Sui only.** Wallet auth is the native `@mysten/dapp-kit`
+> `ConnectButton` (no Dynamic auth — it was removed). The default network is **testnet**.
+> Older `lib/mantle/*` / hardhat / wagmi remnants are legacy from an earlier EVM iteration
+> and are NOT the source of truth — do not extend them; new chain work goes through Sui.
 
-Mantle provides four core primitives used throughout this project:
-- **Mantle Chain** — EVM execution layer (Newton Testnet, chainId 16600)
-- **Mantle Storage** — decentralized KV + Log blobs for persistent agent memory (`lib/mantle/storage.ts`)
-- **Mantle Compute** — decentralized AI inference for agent reasoning (`lib/mantle/compute.ts`), models: `qwen3-8b`, `qwen3.6-plus` (sealed ZK), `GLM-5-FP8`
-- **Mantle DA** — data availability layer for high-throughput agent output (`lib/mantle/da.ts`)
+**XORR** is a DEX + autonomous-agent platform on **Sui** (Move, Next.js 15 App Router).
+Validate changes with `bun run build`. Core pieces:
+- **Sui / Move** — on-chain execution; wallet + tx via `@mysten/dapp-kit` + `@mysten/sui`.
+- **Confidential dark pool** — Seal threshold-IBE encryption + an AWS Nitro enclave that
+  decrypts/matches/settles privately. Code in `lib/confidential/*` + `app/(app)/confidential`;
+  Move package in `../xorr-confidential-contracts`; full notes in `../XORR_SHELL_PORT.md`.
+- **Agent Builder** — visual DAG editor (`app/(builder)/agent-builder`, React Flow) to compose
+  trading bots; runs via `lib/agent-builder/engine/BotRunner`.
+- **AI inference** — Python ATS (`ats/`) with qwen3-8b / GLM-5-FP8 models.
+- **Storage** — Supabase (Postgres) for app data; Walrus for blob/agent memory.
 
 ### Route Groups
 

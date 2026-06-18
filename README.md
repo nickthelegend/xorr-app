@@ -1,51 +1,53 @@
-# Xorr — Autonomous AI Agents. Intelligent Trading on Mantle.
+# XORR — Autonomous AI Agents. Confidential Trading on Sui.
 
-> Built for the **Mantle Turing Test Hackathon 2026** — AI Trading & Strategy Track
+> Built on **Sui** — visual AI trading agents + a TEE-backed confidential dark pool.
 
-## What is Xorr?
+## What is XORR?
 
-Xorr is a next-generation DEX + AI Agent Platform on Mantle. Traders and quants can build autonomous trading strategies using a **visual DAG-based Agent Builder** — no code required. Strategies run as on-chain agent identities (ERC-8004 NFTs) with persistent memory, real-time market data from Bybit, and hybrid CEX+DEX execution.
+XORR is a next-generation DEX + AI Agent Platform on **Sui**. Traders and quants build autonomous strategies using a **visual DAG-based Agent Builder** — no code required — and trade either on the public order book or through a **confidential dark pool** where order intent is Seal-encrypted and matched inside a hardware-attested enclave. Strategies run as on-chain agent identities with persistent memory, real-time market data from Bybit, and hybrid CEX+DEX execution.
 
 ## Key Features
 
 - 🤖 **Visual Agent Builder** — Drag-and-drop DAG editor (React Flow) to construct AI trading bots
-- ⚡ **Mantle Execution** — Sub-100ms on-chain execution with minimal gas fees
+- 🕶️ **Confidential Dark Pool** — Seal-encrypted orders matched/settled in an AWS Nitro enclave (see below)
+- ⚡ **Sui Execution** — Fast, low-fee on-chain execution via Move smart contracts
 - 📊 **Professional Terminal** — Resizable tile layout: charts, depth, watchlist, AI copilot
 - 🔗 **Bybit API Integration** — Live funding rates, signals, and order execution
-- 🧠 **Persistent Agent Memory** — Supabase + IPFS + Arweave for stateful agents
-- 🏪 **Strategy Marketplace** — Buy/sell winning strategies as ERC-8004 Agent NFTs
-- 🐍 **Python ATS Backend** — Off-chain inference with Mantle Compute (Qwen3, GLM-5)
+- 🧠 **Persistent Agent Memory** — Supabase + Walrus for stateful agents
+- 🏪 **Strategy Marketplace** — Buy/sell winning strategies as on-chain agent objects
+- 🐍 **Python ATS Backend** — Off-chain AI inference (Qwen3, GLM-5)
 
 ## Tech Stack
 
 | Layer | Technologies |
 |-------|-------------|
 | Frontend | Next.js 15, React 19, Tailwind CSS, shadcn/ui, Zustand |
-| Web3 | Wagmi v2, Viem v2, ConnectKit, RainbowKit |
+| Sui | @mysten/dapp-kit, @mysten/sui, Move, Seal (threshold IBE), Walrus |
+| Confidential | AWS Nitro Enclave (Nautilus), DeepBook v3 |
 | Visual Editor | React Flow (DAG Builder), lightweight-charts v5 |
-| Backend AI | Python ATS, Mantle Compute (qwen3-8b, GLM-5-FP8) |
-| Blockchain | Mantle Mainnet (chainId: 5000), Solidity, Hardhat |
-| Storage | Supabase (PostgreSQL), IPFS, Arweave, Mantle Storage |
+| Backend AI | Python ATS (qwen3-8b, GLM-5-FP8) |
+| Blockchain | Sui (testnet), Move |
+| Storage | Supabase (PostgreSQL), Walrus |
 | Market Data | Bybit REST + WebSocket API |
 
 ## Getting Started
 
 ```bash
-git clone https://github.com/your-org/xorr
-cd xorr
+git clone https://github.com/nickthelegend/xorr-app
+cd xorr-app
 cp .env.example .env.local
 # Fill in your env variables
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
-## Smart Contracts
+## Smart Contracts (Sui Move)
 
 ```bash
-cd mantle-contracts
-npm install
-npx hardhat compile
-npx hardhat deploy --network mantleTestnet
+cd ../xorr-confidential-contracts
+sui move build
+sui move test          # 11/11 passing
+sui client publish     # deploy your own xorr pool
 ```
 
 ## Python ATS
@@ -58,11 +60,11 @@ python -m orchestrator.main
 
 ## Hackathon Focus
 
-This project targets the **AI Trading & Strategy** track, showcasing:
-1. Visual DAG-based AI agent workflows on Mantle
-2. ERC-8004 Agent NFT standard for strategy tokenization
-3. Hybrid on-chain + off-chain execution (Python inference + Solidity)
-4. Mantle-native primitives: Compute, Storage, DA
+This project showcases:
+1. Visual DAG-based AI agent workflows on **Sui**
+2. On-chain agent identities for strategy tokenization
+3. A **confidential dark pool** — Seal IBE + AWS Nitro enclave + Move settlement
+4. Hybrid on-chain + off-chain execution (Python inference + Move)
 5. Real market data integration via Bybit API
 
 ## Confidential Trading — Sui TEE Dark Pool

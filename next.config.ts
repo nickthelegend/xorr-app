@@ -54,6 +54,9 @@ const config: NextConfig = {
       "pino-pretty": false,
     };
 
+    // (Removed the @mysten/dapp-kit -> dynamic-shim alias; the app now uses the
+    // native @mysten/dapp-kit wallet directly, no Dynamic auth.)
+
     if (isServer) {
       cfg.plugins = [
         ...(cfg.plugins || []),

@@ -175,3 +175,57 @@ export async function getSealedOrders(
       collateralType: liveType.get(j.order_id)!,
     }));
 }
+
+export interface Fill {
+  objectId: string;
+  trader: string;
+  counterparty: string;
+  filledSize: string;
+  filledPrice: string;
+}
+
+/** A trader's settled fills — `SettlementReceipt`s minted by the enclave. */
+export async function getFills(
+  owner: string,
+  suiClient: SuiJsonRpcClient = makeSuiClient(),
+): Promise<Fill[]> {
+  const res = await suiClient.getOwnedObjects({
+    owner,
+    filter: { StructType: `${CONFIDENTIAL_PACKAGE_ID}::pool::SettlementReceipt` },
+    options: { showContent: true },
+    limit: 50,
+  });
+  return res.data
+    .filter((o) => o.data?.content?.dataType === "moveObject")
+    .map((o) => {
+      const f = (
+        o.data!.content as unknown as {
+          fields: { trader: string; counterparty: string; filled_size: string; filled_price: string };
+        }
+      ).fields;
+      return {
+        objectId: o.data!.objectId,
+        trader: f.trader,
+        counterparty: f.counterparty,
+        filledSize: f.filled_size,
+        filledPrice: f.filled_price,
+      };
+    });
+}
+
+/** Build `xorr::pool::cancel_anytime<T>` — reclaim a sealed order's collateral to `recipient`. */
+export function buildCancelOrderTx(params: {
+  orderId: string;
+  collateralType: string;
+  recipient: string;
+  tx?: Transaction;
+}): Transaction {
+  const tx = params.tx ?? new Transaction();
+  const [coin] = tx.moveCall({
+    target: `${CONFIDENTIAL_PACKAGE_ID}::pool::cancel_anytime`,
+    typeArguments: [params.collateralType],
+    arguments: [tx.object(params.orderId)],
+  });
+  tx.transferObjects([coin as TransactionObjectArgument], params.recipient);
+  return tx;
+}
