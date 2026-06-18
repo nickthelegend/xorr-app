@@ -40,3 +40,13 @@ changes: implemented Phase 6 — Orchestrator & LangGraph; ats/orchestrator/ wit
 user: ansu555
 branch: main
 changes: added Jaine/Xorr tabs to PoolComparisonPanel; Xorr tab now reflects selected token pair dynamically; disabled Limit/Buy/Sell buttons visually in SwapCardDex; lifted token state in trade and liquidity pages
+
+[2026-06-18 11:00]
+user: nickthelegend
+branch: main
+changes: added lib/confidential/{config,client}.ts (Seal encrypt+submit for live xorr dark pool, enclave 0x017e8845); installed @mysten/{sui,seal,bcs}
+
+[2026-06-18 11:48]
+user: nickthelegend
+branch: main
+changes: added app/(app)/confidential trade page (Seal-encrypt order -> dapp-kit sign -> submit to live xorr dark pool); E2E match+settle verified on-chain (settle tx 87aHSJhi); build green
