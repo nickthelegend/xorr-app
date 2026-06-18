@@ -8,7 +8,6 @@ import { fetchBinanceHistory } from "@/lib/agent-builder/backtest/fetchHistory";
 import { runBacktest } from "@/lib/agent-builder/backtest/BacktestRunner";
 import { ScheduleTriggerNode } from "@/lib/agent-builder/nodes/flow/ScheduleTriggerNode";
 import { useAvalancheWallet } from "@/hooks/use-avalanche-wallet";
-import { ethers } from "ethers";
 import {
   Play,
   Square,
@@ -69,54 +68,18 @@ export default function TopBar({
     setWorkflowsOpen,
     selectNode,
   } = useStore();
-  const { address: connectedAddress, isConnected: walletConnected } =
-    useAvalancheWallet();
+  const { address: connectedAddress } = useAvalancheWallet();
 
   const [showLogs, setShowLogs] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
   const [logFilter, setLogFilter] = useState<LogFilter>("all");
-  const [provider, setProvider] = useState<ethers.BrowserProvider | null>(null);
-  const [signer, setSigner] = useState<ethers.Signer | null>(null);
   const stopRequestedRef = useRef(false);
 
+  // Sui-only: nodes execute via the in-browser Sui agent wallet + agentSuiClient,
+  // not an EVM provider/signer. We just track the connected wallet address.
   useEffect(() => {
     setWallet(connectedAddress ?? null);
-
-    let cancelled = false;
-
-    async function syncSignerFromConnectedWallet() {
-      if (
-        !walletConnected ||
-        !connectedAddress ||
-        typeof window === "undefined" ||
-        !window.ethereum
-      ) {
-        setProvider(null);
-        setSigner(null);
-        return;
-      }
-
-      try {
-        const p = new ethers.BrowserProvider(window.ethereum);
-        const s = await p.getSigner();
-        if (!cancelled) {
-          setProvider(p);
-          setSigner(s);
-        }
-      } catch {
-        if (!cancelled) {
-          setProvider(null);
-          setSigner(null);
-        }
-      }
-    }
-
-    syncSignerFromConnectedWallet();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [connectedAddress, walletConnected, setWallet]);
+  }, [connectedAddress, setWallet]);
 
   function getScheduleNode(): ScheduleTriggerNode | null {
     for (const [, inst] of nodeInstances) {
@@ -154,8 +117,8 @@ export default function TopBar({
 
     const context = {
       walletAddress,
-      provider,
-      signer,
+      provider: null,
+      signer: null,
       activationId:
         typeof window !== "undefined" ?
           sessionStorage.getItem("xorr_activation_id")

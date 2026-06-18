@@ -1,23 +1,12 @@
 import { BaseNode } from '../BaseNode'
 import type { HandleDef, ConfigField, ExecutionContext } from '@/types/agent-builder-canvas'
-import { ethers } from 'ethers'
-import { getChainConfig, getDefaultChainId } from '@/lib/chain-registry'
+import { agentSuiClient } from '@/lib/agent-builder/sui-agent-wallet'
 
-const ERC20_ABI = [
-  'function balanceOf(address owner) view returns (uint256)',
-  'function decimals() view returns (uint8)',
-  'function symbol() view returns (string)',
-]
-
-// Resolved once at module load from the chain registry
-const _config = getChainConfig(getDefaultChainId())
-const _nativeSymbol = _config.chain.nativeCurrency?.symbol ?? "SUI"
-const _tokenSymbols = Object.keys(_config.tokens)
-
+/** Reads a Sui coin balance for the connected wallet (no EVM). */
 export class WalletBalanceNode extends BaseNode {
   readonly type = 'wallet_balance'
   readonly label = 'Wallet Balance'
-  readonly description = 'Reads token balance from connected wallet'
+  readonly description = 'Reads a Sui coin balance for the connected wallet'
   readonly icon = 'Wallet'
   readonly category = 'data' as const
   readonly color = 'border-blue-500'
@@ -28,46 +17,30 @@ export class WalletBalanceNode extends BaseNode {
   ]
 
   readonly configSchema: ConfigField[] = [
-    {
-      key: 'token',
-      label: 'Token',
-      type: 'select',
-      options: [_nativeSymbol, ..._tokenSymbols],
-      default: _nativeSymbol,
-    },
+    { key: 'coinType', label: 'Coin type', type: 'text', default: '0x2::sui::SUI' },
   ]
 
   async execute(
     _inputs: Record<string, unknown>,
-    context: ExecutionContext
+    context: ExecutionContext,
   ): Promise<Record<string, unknown>> {
-    if (!context.walletAddress || !context.provider) {
-      throw new Error('Wallet not connected')
+    const owner = context.walletAddress
+    if (!owner) throw new Error('Wallet not connected')
+
+    const coinType = (this.config.coinType as string) || '0x2::sui::SUI'
+    context.addLog(`[WalletBalance] ${coinType} for ${owner.slice(0, 10)}…`)
+
+    const client = agentSuiClient()
+    const { totalBalance } = await client.getBalance({ owner, coinType })
+
+    // SUI is 9 decimals; fetch metadata for other coins.
+    let decimals = 9
+    if (coinType !== '0x2::sui::SUI') {
+      const meta = await client.getCoinMetadata({ coinType }).catch(() => null)
+      if (meta?.decimals != null) decimals = meta.decimals
     }
-
-    const token = (this.config.token as string) || _nativeSymbol
-    context.addLog(`[WalletBalance] Checking ${token} balance...`)
-
-    const provider = context.provider as ethers.BrowserProvider
-
-    if (token === _nativeSymbol) {
-      const raw = await provider.getBalance(context.walletAddress)
-      const balance = parseFloat(ethers.formatEther(raw))
-      context.addLog(`[WalletBalance] ${_nativeSymbol} balance: ${balance}`)
-      return { balance }
-    }
-
-    // ERC-20 token
-    const tokenInfo = _config.tokens[token]
-    if (!tokenInfo) throw new Error(`Unknown token: ${token}`)
-
-    const contract = new ethers.Contract(tokenInfo.address, ERC20_ABI, provider)
-    const [raw, decimals] = await Promise.all([
-      contract.balanceOf(context.walletAddress),
-      contract.decimals(),
-    ])
-    const balance = parseFloat(ethers.formatUnits(raw, decimals))
-    context.addLog(`[WalletBalance] ${token} balance: ${balance}`)
+    const balance = Number(totalBalance) / 10 ** decimals
+    context.addLog(`[WalletBalance] ${balance}`)
     return { balance }
   }
 }

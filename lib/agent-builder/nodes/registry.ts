@@ -12,6 +12,7 @@ import { AccumulatorNode } from './logic/AccumulatorNode'
 import { MovingAverageNode } from './logic/MovingAverageNode'
 import { SwapNode } from './action/SwapNode'
 import { LimitOrderNode } from './action/LimitOrderNode'
+import { ConfidentialOrderNode } from './action/ConfidentialOrderNode'
 import { NotificationNode } from './action/NotificationNode'
 import { AddChartMarkerNode } from './action/AddChartMarkerNode'
 import { StartNode } from './flow/StartNode'
@@ -63,6 +64,7 @@ export const NODE_REGISTRY: Record<string, NodeRegistryEntry> = {
   moving_average:  { cls: MovingAverageNode,  meta: meta(MovingAverageNode) },
   swap:           { cls: SwapNode,          meta: meta(SwapNode) },
   limit_order:    { cls: LimitOrderNode,    meta: meta(LimitOrderNode) },
+  confidential_order: { cls: ConfidentialOrderNode, meta: meta(ConfidentialOrderNode) },
   notification:     { cls: NotificationNode,     meta: meta(NotificationNode) },
   add_chart_marker: { cls: AddChartMarkerNode,  meta: meta(AddChartMarkerNode) },
   start:            { cls: StartNode,            meta: meta(StartNode) },

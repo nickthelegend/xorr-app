@@ -13,6 +13,8 @@
 // Requires the wallet to be on Sui testnet with a little SUI.
 
 import { useCallback, useEffect, useState } from "react";
+
+import { AgentWalletPanel } from "@/components/agent-builder/AgentWalletPanel";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { Transaction } from "@mysten/sui/transactions";
 
@@ -155,6 +157,10 @@ export default function ConfidentialPage() {
           {CONFIDENTIAL_ENCLAVE_READY ? "enclave live" : "enclave not registered"}
         </span>
         <span className="truncate text-zinc-500">pool {CONFIDENTIAL_POOL_ID.slice(0, 10)}… · enclave {CONFIDENTIAL_ENCLAVE_ID.slice(0, 10)}…</span>
+      </div>
+
+      <div className="mt-6">
+        <AgentWalletPanel />
       </div>
 
       <div className="mt-6 rounded-xl border border-zinc-800 bg-zinc-950 p-5">

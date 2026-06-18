@@ -50,7 +50,7 @@ const OrderPlaintextBcs = bcs.struct("OrderPlaintext", {
   asset: bcs.string(),
 });
 
-function encodeOrder(o: ConfidentialOrder): Uint8Array {
+export function encodeOrder(o: ConfidentialOrder): Uint8Array {
   return OrderPlaintextBcs.serialize({
     side: o.side === "buy" ? 0 : 1,
     size: o.size,
