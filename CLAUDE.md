@@ -32,15 +32,19 @@ NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=  # required — from cloud.walletconnect.c
 > Older `lib/mantle/*` / hardhat / wagmi remnants are legacy from an earlier EVM iteration
 > and are NOT the source of truth — do not extend them; new chain work goes through Sui.
 
-**XORR** is a DEX + autonomous-agent platform on **Sui** (Move, Next.js 15 App Router).
+**XORR** is an AI agent platform + DEX on **Sui** (Move, Next.js 15 App Router).
 Validate changes with `bun run build`. Core pieces:
 - **Sui / Move** — on-chain execution; wallet + tx via `@mysten/dapp-kit` + `@mysten/sui`.
-- **Confidential dark pool** — Seal threshold-IBE encryption + an AWS Nitro enclave that
-  decrypts/matches/settles privately. Code in `lib/confidential/*` + `app/(app)/confidential`;
-  Move package in `../xorr-confidential-contracts`; full notes in `../XORR_SHELL_PORT.md`.
+- **DeepBook V3 trading** — spot / margin / prediction orders on Sui's CLOB via
+  `@mysten/deepbook-v3`. Test against the **sandbox** (`../deepbook-sandbox/sandbox`,
+  `pnpm deploy-all --quick` → localnet :9000 + DeepBook + USDC + market maker). SDK patterns:
+  `../sui-deepbook-skills/` (skill folder). The headless bot lives in `../xorr-terminal-bot`.
 - **Agent Builder** — visual DAG editor (`app/(builder)/agent-builder`, React Flow) to compose
-  trading bots; runs via `lib/agent-builder/engine/BotRunner`.
+  trading bots; runs via `lib/agent-builder/engine/BotRunner`. Trades sign with the **browser
+  agent wallet** (`lib/agent-builder/sui-agent-wallet.ts`, keypair encrypted in localStorage).
 - **AI inference** — Python ATS (`ats/`) with qwen3-8b / GLM-5-FP8 models.
+- **Confidential dark pool** — a SEPARATE feature (Seal + AWS Nitro enclave) on the
+  **`tee-version`** branch, not on `main`. Don't re-add it to `main`.
 - **Storage** — Supabase (Postgres) for app data; Walrus for blob/agent memory.
 
 ### Route Groups

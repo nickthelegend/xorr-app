@@ -1,32 +1,34 @@
-# XORR — Autonomous AI Agents. Confidential Trading on Sui.
+# XORR — Autonomous AI Trading Agents on Sui
 
-> Built on **Sui** — visual AI trading agents + a TEE-backed confidential dark pool.
+> Build, backtest, and deploy AI trading agents that execute on **DeepBook**, Sui's
+> on-chain order book — no code, just drag-and-drop.
 
 ## What is XORR?
 
-XORR is a next-generation DEX + AI Agent Platform on **Sui**. Traders and quants build autonomous strategies using a **visual DAG-based Agent Builder** — no code required — and trade either on the public order book or through a **confidential dark pool** where order intent is Seal-encrypted and matched inside a hardware-attested enclave. Strategies run as on-chain agent identities with persistent memory, real-time market data from Bybit, and hybrid CEX+DEX execution.
+XORR is an AI agent platform + DEX on **Sui**. Traders and quants compose autonomous
+strategies in a **visual DAG Agent Builder** (React Flow), backtest them on historical
+candles, and run them live against **DeepBook V3** (spot, margin, and prediction
+markets). Agents sign with a **browser-held Sui wallet** — keys never leave the device —
+and trade with real-time market data.
 
 ## Key Features
 
-- 🤖 **Visual Agent Builder** — Drag-and-drop DAG editor (React Flow) to construct AI trading bots
-- 🕶️ **Confidential Dark Pool** — Seal-encrypted orders matched/settled in an AWS Nitro enclave (see below)
-- ⚡ **Sui Execution** — Fast, low-fee on-chain execution via Move smart contracts
-- 📊 **Professional Terminal** — Resizable tile layout: charts, depth, watchlist, AI copilot
-- 🔗 **Bybit API Integration** — Live funding rates, signals, and order execution
-- 🧠 **Persistent Agent Memory** — Supabase + Walrus for stateful agents
-- 🏪 **Strategy Marketplace** — Buy/sell winning strategies as on-chain agent objects
-- 🐍 **Python ATS Backend** — Off-chain AI inference (Qwen3, GLM-5)
+- 🤖 **Visual Agent Builder** — Drag-and-drop DAG editor to compose AI trading bots (price feeds, indicators, conditions, trade actions).
+- 📈 **DeepBook V3 Trading** — Spot, margin, and prediction-market orders on Sui's native CLOB.
+- 🔐 **Browser Agent Wallet** — Ed25519 keypair generated + encrypted (PBKDF2 + AES-GCM) in the browser; signs trades locally, never sent to a server.
+- 🧪 **One-command DeepBook Sandbox** — Local Sui net with DeepBook + USDC + seeded pools + a market maker for instant, deterministic testing.
+- 📊 **Professional Terminal** — Resizable tiles: charts, depth, watchlist, AI copilot.
+- 🏪 **Strategy Marketplace** — Publish a workflow (AES-encrypted, summary public) and sell it as an on-chain agent.
+- 🐍 **Python ATS Backend** — Off-chain AI inference (Qwen3, GLM-5).
 
 ## Tech Stack
 
 | Layer | Technologies |
 |-------|-------------|
 | Frontend | Next.js 15, React 19, Tailwind CSS, shadcn/ui, Zustand |
-| Sui | @mysten/dapp-kit, @mysten/sui, Move, Seal (threshold IBE), Walrus |
-| Confidential | AWS Nitro Enclave (Nautilus), DeepBook v3 |
-| Visual Editor | React Flow (DAG Builder), lightweight-charts v5 |
+| Sui | `@mysten/dapp-kit`, `@mysten/sui`, `@mysten/deepbook-v3`, Move |
+| Agents | React Flow DAG builder, browser Ed25519 agent wallet, BotRunner engine |
 | Backend AI | Python ATS (qwen3-8b, GLM-5-FP8) |
-| Blockchain | Sui (testnet), Move |
 | Storage | Supabase (PostgreSQL), Walrus |
 | Market Data | Bybit REST + WebSocket API |
 
@@ -35,20 +37,25 @@ XORR is a next-generation DEX + AI Agent Platform on **Sui**. Traders and quants
 ```bash
 git clone https://github.com/nickthelegend/xorr-app
 cd xorr-app
-cp .env.example .env.local
-# Fill in your env variables
+cp .env.example .env.local   # fill in your env
 bun install
 bun run dev
 ```
 
-## Smart Contracts (Sui Move)
+## DeepBook Sandbox (local testing)
+
+Testnet DeepBook needs USDC you can't easily faucet. The **sandbox** solves this — it
+deploys DeepBook + USDC + seeded pools + a market maker on a local Sui net:
 
 ```bash
-cd ../xorr-confidential-contracts
-sui move build
-sui move test          # 11/11 passing
-sui client publish     # deploy your own xorr pool
+cd ../deepbook-sandbox/sandbox
+pnpm install
+pnpm deploy-all --quick     # Sui localnet + DeepBook + USDC + market maker
+# Sui RPC: http://localhost:9000 · manifest (pools/ids): http://localhost:9009/manifest
 ```
+
+Then point the agent / bot at the sandbox (`NETWORK=localnet`, `SUI_RPC_URL=http://localhost:9000`)
+and trade against pre-funded pools. See `../sui-deepbook-skills/` for DeepBook SDK patterns.
 
 ## Python ATS
 
@@ -58,76 +65,12 @@ pip install -r requirements.txt
 python -m orchestrator.main
 ```
 
-## Hackathon Focus
+## Confidential dark pool (separate track)
 
-This project showcases:
-1. Visual DAG-based AI agent workflows on **Sui**
-2. On-chain agent identities for strategy tokenization
-3. A **confidential dark pool** — Seal IBE + AWS Nitro enclave + Move settlement
-4. Hybrid on-chain + off-chain execution (Python inference + Move)
-5. Real market data integration via Bybit API
-
-## Confidential Trading — Sui TEE Dark Pool
-
-XORR includes a **confidential dark pool** on Sui: a trader's order side, size, and
-limit price are encrypted client-side and only revealed inside a hardware-attested
-**AWS Nitro Enclave** that matches and settles trades. Pre-trade intent is never
-public — no front-running, no sandwiching. (Architecture forked from the MIT-licensed
-[Shell Finance](https://github.com/furqaannabi/shell), fully rebranded to XORR;
-original copyright retained per MIT.)
-
-### How it works
-
-```
-Trader ──encrypt (Seal IBE)──▶ submit_order  ──▶  Sui (OrderCommitment, collateral locked)
-                                                     │  event: OrderSubmitted
-                                                     ▼
-                                       AWS Nitro Enclave (PCR-registered)
-                                       • Seal-decrypt order in TEE
-                                       • price-time match
-                                       • sign MatchPayloadV2 (enclave key)
-                                       • verify_v2 + settle_v4 ──▶ SettlementReceipts
-```
-
-1. **`encryptConfidentialOrder`** seals the order via Mysten **Seal** threshold IBE.
-2. **`submit_order`** locks collateral + publishes only a commitment hash + ciphertext.
-3. The enclave (its key bound on-chain in `Enclave<XORR>`) autonomously decrypts,
-   matches crossing orders, and settles them atomically via a Move hot-potato
-   (`verify_v2` → `settle_v4`), minting a `SettlementReceipt` to each side.
-
-### Status — live on Sui testnet ✅ (end-to-end verified, no mocks)
-
-| Artifact | ID |
-|----------|----|
-| Move package `xorr` | `0xc90b8bc3a06c9efe254184d05cb1438f804afba6bc90a86c16fd5d19e78d3a89` |
-| Pool (shared) | `0xccaab40fffa95cacac412c5cef1f5d1b5fb3ca433ad506683d3116a847e1c4c1` |
-| `Enclave<XORR>` (PCR-registered) | `0x017e884545aaa600e872df5e3163c2725262057982de11be633176453cca27bb` |
-| Verified settle tx | [`87aHSJhi…`](https://suiscan.xyz/testnet/tx/87aHSJhi2fyvq6hzAY5vQGv1xD3WZSLcfAFSvVnqoCks) |
-
-### Where it lives
-
-| Path | What |
-|------|------|
-| `lib/confidential/config.ts` | live deployment IDs + Seal key-server config |
-| `lib/confidential/client.ts` | `encryptConfidentialOrder` / `buildSubmitOrderTx` / `getSealedOrders` |
-| `app/(app)/confidential/page.tsx` | trade UI (Seal-encrypt → dapp-kit wallet sign → submit) |
-| `../xorr-confidential-sdk/` | standalone `@xorr/confidential-sdk` + `scripts/e2e-test.mjs` |
-| `../xorr-confidential-contracts/` | the `xorr` Move package (11/11 tests) |
-| `../xorr-nautilus-build/` | the Nautilus enclave (Rust) built + deployed to AWS Nitro |
-
-### Try it
-
-```bash
-# UI: connect a Sui wallet on testnet, go to /confidential
-bun run dev
-
-# Headless end-to-end (submits a crossing pair, waits for autonomous settlement):
-node ../xorr-confidential-sdk/scripts/e2e-test.mjs
-```
-
-> The enclave runs on an AWS Nitro instance; its own Sui wallet must hold a little SUI
-> for settlement gas. Endpoint is currently plain HTTP — front it with HTTPS before
-> any real-value use. See `../XORR_SHELL_PORT.md` for the full deploy runbook.
+XORR also has a **TEE-backed confidential dark pool** (Seal threshold IBE + AWS Nitro
+enclave + Move peer-to-peer settlement) — verified end-to-end on Sui testnet. That work
+lives on the **[`tee-version`](https://github.com/nickthelegend/xorr-app/tree/tee-version)**
+branch (it's a self-contained feature, not on `main`).
 
 ## License
 MIT
