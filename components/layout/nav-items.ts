@@ -4,6 +4,7 @@ import {
   Compass,
   Cpu,
   Droplets,
+  EyeOff,
   FlaskConical,
   Receipt,
   Store,
@@ -21,6 +22,7 @@ export type AppNavItem = {
 export const APP_NAV_ITEMS: AppNavItem[] = [
   { name: "Explore", url: "/", icon: Compass },
   { name: "Trade", url: "/trade", icon: ArrowLeftRight },
+  { name: "Confidential", url: "/confidential", icon: EyeOff },
   { name: "Liquidity", url: "/liquidity", icon: Droplets },
   { name: "Terminal", url: "/terminal", icon: FlaskConical, disabled: true },
   { name: "Portfolio", url: "/portfolio", icon: Wallet },

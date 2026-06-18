@@ -8,6 +8,9 @@ import { fetchBinanceHistory } from "@/lib/agent-builder/backtest/fetchHistory";
 import { runBacktest } from "@/lib/agent-builder/backtest/BacktestRunner";
 import { ScheduleTriggerNode } from "@/lib/agent-builder/nodes/flow/ScheduleTriggerNode";
 import { useAvalancheWallet } from "@/hooks/use-avalanche-wallet";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { AgentWalletPanel } from "@/components/agent-builder/AgentWalletPanel";
+import { EyeOff } from "lucide-react";
 import {
   Play,
   Square,
@@ -371,6 +374,18 @@ export default function TopBar({
 
           {/* ── ZONE 3: Utilities ── */}
           <div className="flex items-center gap-1.5 flex-1">
+            {/* Agent wallet (browser Sui keypair for autonomous trades) */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-border/50 hover:border-primary/40 text-muted-foreground hover:text-foreground hover:bg-primary/10 transition-all">
+                  <EyeOff size={14} /> Agent Wallet
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-80 border-zinc-800 bg-zinc-950 p-0">
+                <AgentWalletPanel />
+              </PopoverContent>
+            </Popover>
+
             {/* Chart toggle */}
             <button
               onClick={() => setChartOpen(!chartOpen)}
